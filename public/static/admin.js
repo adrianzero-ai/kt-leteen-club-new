@@ -1,14 +1,21 @@
 (function(){
 const $=id=>document.getElementById(id);
 const S=KTStore;
-const PASS='kthtc2026'; // 原型示範密碼，正式上線改用伺服器登入
+// 原型示範用：密碼不以明文存放於原始碼，改為比對 SHA-256 雜湊值，避免公眾直接喺原始碼／檢視原始碼睇到密碼。
+// 正式上線前仍必須改為伺服器端登入驗證（見 README「尚未實作」清單），呢個做法只可減低原型階段嘅密碼外洩風險，並非正式安全機制。
+const PASS_HASH='2449b7bcf55fa57fc9064c79c0fe67959c93c9763c7439a9013c56e50faa1bb7';
+async function sha256Hex(s){
+  const buf=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
 let tt; const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2200);};
 const MAX=5*1024*1024;
 
 /* ---------- 登入 ---------- */
 function enter(){ $('login').hidden=true; $('shell').hidden=false; init(); }
-$('loginForm').addEventListener('submit',e=>{e.preventDefault();
-  if($('pw').value===PASS){sessionStorage.setItem('kt-admin','1');enter();} else $('pwErr').hidden=false;});
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();
+  const hash=await sha256Hex($('pw').value);
+  if(hash===PASS_HASH){sessionStorage.setItem('kt-admin','1');enter();} else $('pwErr').hidden=false;});
 $('logout').addEventListener('click',()=>{sessionStorage.removeItem('kt-admin');location.reload();});
 
 /* ---------- 分頁 ---------- */
@@ -41,6 +48,7 @@ const SLOTS=[
   {k:'img.doorKids', name:'分流卡插畫 · 兒童及家庭', where:'分流入口頁 › 左卡', ratio:'16:9', cool:false},
   {k:'img.doorYouth', name:'分流卡插畫 · 青年', where:'分流入口頁 › 右卡', ratio:'16:9', cool:true},
   {k:'img.kidsHero', name:'童心童玩主視覺相片', where:'童心童玩頁 › 頂部大圖', ratio:'16:9', cool:false},
+  {k:'img.youthHero', name:'青嵐紙活動相片（青少年）', where:'分流入口頁 › 輪播第③張', ratio:'4:3', cool:true},
 ];
 /* ---------- 童心童玩活動期間 ---------- */
 async function renderKidsPeriod(){
