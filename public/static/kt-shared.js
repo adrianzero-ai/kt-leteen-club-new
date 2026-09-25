@@ -29,7 +29,7 @@
     <footer class="ftr"><div class="wrap">
       <div class="grid">
         <div>
-          <div class="ftr-logo"><img src="/static/assets/logo.png" alt="樂Teen會@觀塘"></div>
+          <a class="ftr-logo" href="/admin" aria-label="職員後台"><img src="/static/assets/logo.png" alt="樂Teen會@觀塘"></a>
           <ul>
             <li><i class="fa-solid fa-location-dot"></i>九龍觀塘安達邨孝達樓地下</li>
             <li><i class="fa-solid fa-phone"></i><a href="tel:23426156">2342 6156</a></li>
@@ -53,10 +53,9 @@
             <li><i class="fa-solid fa-file-pdf"></i><a data-nl="kids" href="#">《童心童玩》2026年10月至2027年1月號</a></li>
             <li><i class="fa-solid fa-file-pdf"></i><a data-nl="youth" href="#">《青嵐紙》YouTHINK 2026年10月至2027年1月號</a></li>
           </ul>
-          <p style="margin:16px 0 0"><a href="/admin" style="color:#9ca3af;font-size:13px"><i class="fa-solid fa-lock"></i> 職員後台</a></p>
         </div>
       </div>
-      <div class="copy">© 香港基督教服務處 觀塘樂Teen會 · 慈善團體免稅檔案號碼：91/469</div>
+      <div class="copy">© 香港基督教服務處 觀塘樂Teen會</div>
     </div></footer>`;
   }
   window.KT_YOUTH_URL = YOUTH_URL;
