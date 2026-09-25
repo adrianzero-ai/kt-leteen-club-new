@@ -33,6 +33,8 @@
       <button class="on" data-tab="images"><i class="fa-regular fa-image"></i> 圖片及插畫</button>
       <button data-tab="news"><i class="fa-regular fa-newspaper"></i> 會訊</button>
       <button data-tab="acts"><i class="fa-solid fa-list-check"></i> 童心童玩活動</button>
+      <button data-tab="gallery"><i class="fa-regular fa-images"></i> 活動回顧</button>
+      <button data-tab="topics"><i class="fa-solid fa-layer-group"></i> 主題內容</button>
       <button data-tab="backup"><i class="fa-solid fa-box-archive"></i> 備份及還原</button>
     </nav>
     <div class="side-foot">
@@ -67,6 +69,24 @@
         <thead><tr><th>相片</th><th>活動</th><th>類別</th><th>月份</th><th>名額</th><th>狀態</th><th>報名表</th><th></th></tr></thead>
         <tbody></tbody>
       </table></div>
+    </section>
+
+    <!-- 活動回顧 -->
+    <section class="tab" id="tab-gallery" hidden data-screen-label="後台-活動回顧">
+      <header class="th row">
+        <div><h2>活動回顧</h2><p>上載活動後真實相片，前台「童心童玩」頁會顯示於「活動回顧」區塊。</p></div>
+        <button class="btn btn-coral" id="addGal"><i class="fa-solid fa-plus"></i> 新增回顧相片</button>
+      </header>
+      <div class="gal-admin-grid" id="galGrid"></div>
+    </section>
+
+    <!-- 主題內容 -->
+    <section class="tab" id="tab-topics" hidden data-screen-label="後台-主題內容">
+      <header class="th row">
+        <div><h2>主題內容</h2><p>上載／匯入多個主題文字及相片，前台「童心童玩」頁會顯示於「主題分享」區塊。</p></div>
+        <button class="btn btn-coral" id="addTopic"><i class="fa-solid fa-plus"></i> 新增主題</button>
+      </header>
+      <div class="topic-admin-grid" id="topicGrid"></div>
     </section>
 
     <!-- 備份 -->

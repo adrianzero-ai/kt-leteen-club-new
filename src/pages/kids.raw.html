@@ -67,6 +67,34 @@
 /* Legend */
 .legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center;font-size:14px;color:var(--ink-3)}
 
+/* Gallery (活動回顧) */
+.gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px;margin-top:24px}
+.gal-card{background:#fff;border-radius:var(--r-lg);box-shadow:var(--shadow);overflow:hidden}
+.gal-card .ph{aspect-ratio:4/3}
+.gal-card .cap{padding:14px 16px}
+.gal-card .cap b{display:block;font-size:15px}
+.gal-card .cap span{font-size:13px;color:var(--ink-3)}
+.gal-card .cap p{margin:6px 0 0;font-size:14px;color:var(--ink-2)}
+
+/* Topics (主題分享) */
+.topic-grid{display:grid;gap:20px;margin-top:24px}
+.topic{background:#fff;border-radius:var(--r-lg);box-shadow:var(--shadow);padding:24px;display:grid;grid-template-columns:200px 1fr;gap:22px}
+.topic.no-img{grid-template-columns:1fr}
+.topic .ph{aspect-ratio:4/3;border-radius:var(--r-md)}
+.topic h3{font-size:20px;font-weight:800;margin-bottom:8px}
+.topic p{margin:0;font-size:15px;color:var(--ink-2);white-space:pre-line;line-height:1.6}
+@media (max-width:700px){.topic{grid-template-columns:1fr}}
+
+/* Map (地圖) */
+.map-wrap{display:grid;grid-template-columns:1fr 1.3fr;gap:24px;margin-top:24px;align-items:stretch}
+.map-wrap .ph{aspect-ratio:4/3;border-radius:var(--r-lg)}
+.map-info{background:#fff;border-radius:var(--r-lg);padding:26px;border:2px solid var(--line)}
+.map-info h3{font-size:19px;margin-bottom:12px;font-weight:800}
+.map-info ul{margin:0;padding:0;list-style:none;display:grid;gap:12px;font-size:15px;color:var(--ink-2)}
+.map-info li{display:flex;gap:10px;align-items:flex-start}
+.map-info li i{margin-top:3px;color:var(--coral-dk);width:16px;text-align:center;flex:none}
+@media (max-width:760px){.map-wrap{grid-template-columns:1fr}}
+
 /* How to */
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:s}
 .step{background:#fff;border-radius:var(--r-lg);padding:24px;border:2px solid var(--line);position:relative}
@@ -165,6 +193,12 @@
     <div class="step"><h3>收確認通知</h3><p>職員會以電話或短訊確認。活動前如有改動亦會通知。</p></div>
   </div>
 
+  <div class="sh" id="topics"><div><h2>主題分享</h2><p>中心職員定期更新嘅小貼士同活動精選。</p></div></div>
+  <div class="topic-grid" id="topicGrid"></div>
+
+  <div class="sh" id="gallery"><div><h2>活動回顧</h2><p>回顧我們同小朋友、家長一齊經歷嘅精彩時光。</p></div></div>
+  <div class="gal-grid" id="galGrid"></div>
+
   <div class="sh"><div><h2>會訊及報名須知</h2></div></div>
   <div class="two">
     <div class="nl">
@@ -182,6 +216,20 @@
         <li>經濟有困難的家庭，可向職員查詢活動費用減免。</li>
         <li>惡劣天氣（八號風球或以上、黑色暴雨）活動將暫停，另行通知。</li>
         <li>活動期間拍攝的相片，只會在家長同意下用於中心宣傳。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sh" id="map"><div><h2>中心位置</h2><p>歡迎親臨中心報名、查詢或索取活動資料。</p></div></div>
+  <div class="map-wrap">
+    <div class="ph" id="mapImg" data-cms-img="img.centreMap">觀塘樂Teen會地圖<br>（後台可上載真實地圖／街景圖）</div>
+    <div class="map-info">
+      <h3>香港基督教服務處 觀塘樂Teen會</h3>
+      <ul>
+        <li><i class="fa-solid fa-location-dot"></i>九龍觀塘安達邨孝達樓地下</li>
+        <li><i class="fa-solid fa-phone"></i>2342 6156</li>
+        <li><i class="fa-solid fa-envelope"></i>kthtc@hkcs.org</li>
+        <li><i class="fa-solid fa-clock"></i>一 2–6pm ／ 二、五 9am–1pm・2–6pm・7–10pm ／ 三、四 2–6pm・7–10pm ／ 六 10am–1pm・2–6pm ／ 日及公眾假期休息</li>
       </ul>
     </div>
   </div>
@@ -207,6 +255,24 @@
   const nb=document.getElementById('nlBtn');
   if (nl.pdfUrl){ nb.href=nl.pdfUrl; nb.target='_blank'; nb.rel='noopener'; if(nl.pdfName) nb.download=nl.pdfName; }
   else nb.addEventListener('click',e=>{e.preventDefault();alert('會訊 PDF 尚未上載（可於職員後台上載）');});
+
+  // 主題分享（後台上載／匯入文字及相片）
+  const topics = (await KTStore.getTopics()) || window.KIDS_TOPICS;
+  const topicGrid = document.getElementById('topicGrid');
+  topicGrid.innerHTML = topics.length ? topics.map(t=>`
+    <article class="topic ${t.photoUrl?'':'no-img'}">
+      ${t.photoUrl?`<div class="ph has-img" style="background-image:url('${t.photoUrl}')"></div>`:''}
+      <div><h3>${t.title}</h3><p>${t.body}</p></div>
+    </article>`).join('') : `<div class="empty">主題內容準備中，請稍後再留意。</div>`;
+
+  // 活動回顧（後台上載相片）
+  const gallery = (await KTStore.getGallery()) || window.KIDS_GALLERY;
+  const galGrid = document.getElementById('galGrid');
+  galGrid.innerHTML = gallery.length ? gallery.map(g=>`
+    <div class="gal-card">
+      <div class="ph ${g.photoUrl?'has-img':''}" ${g.photoUrl?`style="background-image:url('${g.photoUrl}')"`:''}>活動回顧相片<br>${g.title}</div>
+      <div class="cap"><b>${g.title}</b><span>${g.date||''}</span>${g.caption?`<p>${g.caption}</p>`:''}</div>
+    </div>`).join('') : `<div class="empty">活動回顧相片準備中，請稍後再留意。</div>`;
 
   const A = (await KTStore.getActivities()) || window.KIDS_ACTIVITIES, S = window.KIDS_STATUS, C = window.KIDS_CAT_BADGE;
   const LS='kt-kids-search';

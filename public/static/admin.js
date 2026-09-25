@@ -22,7 +22,7 @@ let inited=false;
 function init(){
   if(inited) return; inited=true;
   const tab=localStorage.getItem('kt-admin-tab'); if(tab) document.querySelector(`.side nav button[data-tab="${tab}"]`)?.click();
-  renderImages(); renderNews(); renderActs();
+  renderImages(); renderNews(); renderActs(); renderGallery(); renderTopics();
 }
 
 function setPh(el,blob,{contain}={}){
@@ -41,6 +41,7 @@ const SLOTS=[
   {k:'img.doorKids', name:'分流卡插畫 · 兒童及家庭', where:'分流入口頁 › 左卡', ratio:'16:9', cool:false},
   {k:'img.doorYouth', name:'分流卡插畫 · 青年', where:'分流入口頁 › 右卡', ratio:'16:9', cool:true},
   {k:'img.kidsHero', name:'童心童玩主視覺相片', where:'童心童玩頁 › 頂部大圖', ratio:'16:9', cool:false},
+  {k:'img.centreMap', name:'觀塘樂Teen會地圖／街景圖', where:'童心童玩頁 › 中心位置', ratio:'4:3', cool:false},
 ];
 async function renderImages(){
   const g=$('imgGrid'); g.innerHTML='';
@@ -158,6 +159,81 @@ F.addEventListener('submit',async e=>{
   await saveActs(l); closeForm(); toast('已儲存「'+a.title+'」'); renderActs();
 });
 $('addAct').addEventListener('click',()=>openForm(null));
+
+/* ---------- 活動回顧 ---------- */
+async function loadGallery(){ let l=await S.get('gallery'); if(!Array.isArray(l)){ l=JSON.parse(JSON.stringify(window.KIDS_GALLERY||[])); } return l; }
+const saveGallery=l=>S.set('gallery',l);
+async function renderGallery(){
+  const l=await loadGallery(); const g=$('galGrid'); g.innerHTML='';
+  l.forEach((item,i)=>{
+    const el=document.createElement('div'); el.className='gal-admin-card';
+    el.innerHTML=`<div class="ph" data-i="${i}">未有相片</div>
+      <div class="acts-row"><label class="btn btn-ghost sm"><i class="fa-solid fa-camera"></i> ${item.photo?'更換':'上載'}相片<input type="file" accept="image/*" hidden></label>${item.photo?'<button class="linkbtn" data-rmph>移除相片</button>':''}</div>
+      <label>活動名稱<input data-f="title" value="${item.title||''}"></label>
+      <label>日期／期數<input data-f="date" value="${item.date||''}" placeholder="例：2026年10月"></label>
+      <label>簡短說明<textarea data-f="caption" rows="2">${item.caption||''}</textarea></label>
+      <div class="acts-row"><button class="btn btn-ink sm" data-save><i class="fa-solid fa-check"></i> 儲存</button><button class="linkbtn" data-del>刪除</button></div>`;
+    setPh(el.querySelector('.ph'),item.photo);
+    el.querySelector('input[type=file]').addEventListener('change',async e=>{
+      const f=e.target.files[0]; if(!okImg(f)) return;
+      const cur=await loadGallery(); cur[i].photo=f; await saveGallery(cur); toast('相片已上載'); renderGallery();
+    });
+    el.querySelector('[data-rmph]')?.addEventListener('click',async()=>{
+      const cur=await loadGallery(); delete cur[i].photo; await saveGallery(cur); toast('相片已移除'); renderGallery();
+    });
+    el.querySelector('[data-save]').addEventListener('click',async()=>{
+      const cur=await loadGallery();
+      el.querySelectorAll('[data-f]').forEach(inp=>cur[i][inp.dataset.f]=inp.value.trim());
+      await saveGallery(cur); toast('已儲存');
+    });
+    el.querySelector('[data-del]').addEventListener('click',async()=>{
+      if(!confirm('刪除「'+(item.title||'此相片')+'」？')) return;
+      const cur=await loadGallery(); cur.splice(i,1); await saveGallery(cur); toast('已刪除'); renderGallery();
+    });
+    g.appendChild(el);
+  });
+}
+$('addGal').addEventListener('click',async()=>{
+  const l=await loadGallery(); l.push({id:'G'+Date.now().toString().slice(-4),title:'',date:'',caption:''});
+  await saveGallery(l); toast('已新增，請填寫內容'); renderGallery();
+});
+
+/* ---------- 主題內容 ---------- */
+async function loadTopics(){ let l=await S.get('topics'); if(!Array.isArray(l)){ l=JSON.parse(JSON.stringify(window.KIDS_TOPICS||[])); } return l; }
+const saveTopics=l=>S.set('topics',l);
+async function renderTopics(){
+  const l=await loadTopics(); const g=$('topicGrid'); g.innerHTML='';
+  l.forEach((item,i)=>{
+    const el=document.createElement('div'); el.className='topic-admin-card';
+    el.innerHTML=`<div class="ph" data-i="${i}">未有相片（可留空）</div>
+      <div class="acts-row"><label class="btn btn-ghost sm"><i class="fa-solid fa-camera"></i> ${item.photo?'更換':'上載'}相片<input type="file" accept="image/*" hidden></label>${item.photo?'<button class="linkbtn" data-rmph>移除相片</button>':''}</div>
+      <label>主題標題<input data-f="title" value="${item.title||''}"></label>
+      <label>內容文字<textarea data-f="body" rows="5" placeholder="可貼上文字內容，支援換行">${item.body||''}</textarea></label>
+      <div class="acts-row"><button class="btn btn-ink sm" data-save><i class="fa-solid fa-check"></i> 儲存</button><button class="linkbtn" data-del>刪除</button></div>`;
+    setPh(el.querySelector('.ph'),item.photo);
+    el.querySelector('input[type=file]').addEventListener('change',async e=>{
+      const f=e.target.files[0]; if(!okImg(f)) return;
+      const cur=await loadTopics(); cur[i].photo=f; await saveTopics(cur); toast('相片已上載'); renderTopics();
+    });
+    el.querySelector('[data-rmph]')?.addEventListener('click',async()=>{
+      const cur=await loadTopics(); delete cur[i].photo; await saveTopics(cur); toast('相片已移除'); renderTopics();
+    });
+    el.querySelector('[data-save]').addEventListener('click',async()=>{
+      const cur=await loadTopics();
+      el.querySelectorAll('[data-f]').forEach(inp=>cur[i][inp.dataset.f]=inp.value.trim());
+      await saveTopics(cur); toast('已儲存');
+    });
+    el.querySelector('[data-del]').addEventListener('click',async()=>{
+      if(!confirm('刪除「'+(item.title||'此主題')+'」？')) return;
+      const cur=await loadTopics(); cur.splice(i,1); await saveTopics(cur); toast('已刪除'); renderTopics();
+    });
+    g.appendChild(el);
+  });
+}
+$('addTopic').addEventListener('click',async()=>{
+  const l=await loadTopics(); l.push({id:'T'+Date.now().toString().slice(-4),title:'',body:''});
+  await saveTopics(l); toast('已新增，請填寫內容'); renderTopics();
+});
 
 /* ---------- 備份 ---------- */
 const b64=blob=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(blob);});

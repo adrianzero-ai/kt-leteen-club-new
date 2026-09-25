@@ -57,5 +57,19 @@
     for(const a of list){ if(a.photo instanceof Blob) a.photoUrl=url(a.photo,'act.'+a.id); }
     return list;
   }
-  window.KTStore={get,set,del,keys,applyImages,getNewsletter,getActivities};
+  // 活動回顧相片 {id, title, date, caption, photo:Blob}
+  async function getGallery(){
+    const list=await get('gallery');
+    if(!Array.isArray(list)) return null;
+    for(const g of list){ if(g.photo instanceof Blob) g.photoUrl=url(g.photo,'gal.'+g.id); }
+    return list;
+  }
+  // 主題專欄 {id, title, body, photo:Blob}
+  async function getTopics(){
+    const list=await get('topics');
+    if(!Array.isArray(list)) return null;
+    for(const t of list){ if(t.photo instanceof Blob) t.photoUrl=url(t.photo,'top.'+t.id); }
+    return list;
+  }
+  window.KTStore={get,set,del,keys,applyImages,getNewsletter,getActivities,getGallery,getTopics};
 })();
