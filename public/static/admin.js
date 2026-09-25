@@ -22,7 +22,7 @@ let inited=false;
 function init(){
   if(inited) return; inited=true;
   const tab=localStorage.getItem('kt-admin-tab'); if(tab) document.querySelector(`.side nav button[data-tab="${tab}"]`)?.click();
-  renderImages(); renderNews(); renderActs(); renderGallery(); renderTopics(); renderKidsPeriod(); renderMap();
+  renderImages(); renderNews(); renderActs(); renderGallery(); renderTopics(); renderKidsPeriod(); renderHero(); renderMap();
 }
 
 function setPh(el,blob,{contain}={}){
@@ -54,6 +54,22 @@ $('kidsPeriodSave').addEventListener('click',async()=>{
 $('kidsPeriodReset').addEventListener('click',async()=>{
   if(!confirm('還原為預設期間？')) return;
   await S.del('kids.period'); toast('已還原預設期間'); renderKidsPeriod();
+});
+
+/* ---------- 首頁輪播主題文字 ---------- */
+async function renderHero(){
+  $('heroSeason').value = await S.getHeroSeason();
+  $('heroHeadline').value = await S.getHeroHeadline();
+}
+$('heroSave').addEventListener('click',async()=>{
+  const season=$('heroSeason').value.trim(), headline=$('heroHeadline').value.trim();
+  if(season) await S.set('hero.season',season); else await S.del('hero.season');
+  if(headline) await S.set('hero.headline',headline); else await S.del('hero.headline');
+  toast('已更新首頁輪播文字'); renderHero();
+});
+$('heroReset').addEventListener('click',async()=>{
+  if(!confirm('還原為頁面預設文字？')) return;
+  await S.del('hero.season'); await S.del('hero.headline'); toast('已還原預設文字'); renderHero();
 });
 
 /* ---------- 中心位置地圖 ---------- */

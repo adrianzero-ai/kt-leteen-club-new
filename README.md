@@ -33,6 +33,7 @@
    - 分頁：圖片及插畫（**新增「中心位置地圖」面板**：可輸入地址自動產生 Google Maps，或直接貼上 Google Maps「嵌入地圖」提供的完整網址，即時預覽）／會訊／童心童玩活動／**活動回顧**（新增／編輯／刪除相片、日期、說明）／**主題內容**（新增／編輯／刪除標題、文字內容及相片）／備份及還原
    - 活動編輯表單新增「**Microsoft Forms 報名表連結**」欄位（`formUrl`），儲存時驗證須以 `http://` 或 `https://` 開頭；活動列表新增「報名表」欄，顯示已上載／未上載
    - **新增「童心童玩活動期間」面板**（圖片及插畫分頁）：可自行輸入顯示於童心童玩頁頂部的活動期間文字（例如「2026年10月至2027年1月」），不再需要改動程式碼；儲存後前台即時反映，並可一鍵還原預設
+   - **新增「首頁輪播主題文字」面板**（圖片及插畫分頁，2026-09-25）：可自訂首頁 `/` 輪播第①張（秋冬活動季主視覺）嘅小標題（例：「觀塘樂Teen會 2026 秋冬活動季」）及大字標語（例：「今個秋冬、一齊玩啲乜好？」，textarea 支援換行），儲存後前台即時反映；留空並按「還原預設」會使用頁面原本文字。**已知限制**：預設文字有特別強調樣式（年份放大、關鍵字橘紅色），自訂文字為純文字輸入，套用後會失去呢啲特別樣式，只顯示一般文字
    - 資料層 `kt-store.js` 使用瀏覽器 **IndexedDB**，不同電腦不共享，**必須替換為真正的伺服器 API**
 
 ## URL / 路由
@@ -71,7 +72,8 @@
   ```
   { address?:string, embedUrl?:string }  // 皆留空時使用預設地址 KT_MAP_DEFAULT_ADDR
   ```
-- **儲存服務（目前）**：瀏覽器 `localStorage`（搜尋關鍵字、分流選擇）+ `IndexedDB`（後台上載的圖片／會訊／活動／活動回顧／主題內容／地圖設定資料，原型示範用，`kt-store.js`；`KTStore.getGallery()` / `KTStore.getTopics()` 沒有後台資料時會 fallback 到示範資料；`KTStore.getMapEmbedUrl()` 依 `map.config` 產生 Google Maps 嵌入網址）
+- **資料模型（首頁輪播 slide①主題文字，儲存鍵 `hero.season` / `hero.headline`）**：各自純字串（`hero.headline` 可含 `\n` 換行，前台會轉為 `<br>`），皆留空時前台維持頁面預設文字（`觀塘樂Teen會 2026 秋冬活動季` / `今個秋冬、一齊玩啲乜好？`），不會覆蓋預設嘅特別強調樣式
+- **儲存服務（目前）**：瀏覽器 `localStorage`（搜尋關鍵字、分流選擇）+ `IndexedDB`（後台上載的圖片／會訊／活動／活動回顧／主題內容／地圖設定／首頁輪播主題文字資料，原型示範用，`kt-store.js`；`KTStore.getGallery()` / `KTStore.getTopics()` 沒有後台資料時會 fallback 到示範資料；`KTStore.getMapEmbedUrl()` 依 `map.config` 產生 Google Maps 嵌入網址；`KTStore.getHeroSeason()` / `KTStore.getHeroHeadline()` 沒有後台資料時回傳空字串，由前台頁面保留原本預設文字）
 
 ## 尚未實作 / 上線前必做（沿用設計稿 README 之上線清單）
 - [ ] 首頁輪播 slide ②③（童心童玩／青嵐紙）及分流卡嘅相片佔位，需由職員後台上載真實相片（`img.doorKids`／`img.doorYouth` 已接駁 `data-cms-img`；輪播 slide 相片目前為文字佔位框，尚未接駁後台）
@@ -99,4 +101,4 @@
 - **平台**：Cloudflare Pages（Hono + Vite）
 - **狀態**：✅ 沙盒內以 PM2 + wrangler pages dev 運行於 port 3000（本地開發預覽）；正式部署需依 Cloudflare 專案設定執行 `wrangler pages deploy`
 - **技術棧**：Hono + TypeScript + Vite + Cloudflare Workers（Pages）
-- **最後更新**：2026-09-25（首頁重新設計）
+- **最後更新**：2026-09-25（首頁重新設計；新增首頁輪播主題文字後台編輯功能）

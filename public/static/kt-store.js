@@ -85,7 +85,21 @@
     const v = await get('kids.period');
     return (v && String(v).trim()) || KIDS_PERIOD_DEFAULT;
   }
-  window.KTStore={get,set,del,keys,applyImages,getNewsletter,getActivities,getGallery,getTopics,getMapEmbedUrl,getKidsPeriod};
+  // 首頁輪播 slide①（秋冬活動季）主題文字／大字標語，由職員後台自訂；留空時回傳空字串，
+  // 前台頁面會保留原本預設文字及強調樣式（年份放大／關鍵字上色），只有職員設定咗先會覆蓋
+  const HERO_SEASON_DEFAULT = '觀塘樂Teen會 2026 秋冬活動季';
+  const HERO_HEADLINE_DEFAULT = '今個秋冬、\n一齊玩啲乜好？';
+  async function getHeroSeason(){
+    const v = await get('hero.season');
+    return (v && String(v).trim()) || '';
+  }
+  async function getHeroHeadline(){
+    const v = await get('hero.headline');
+    return (v && String(v).trim()) || '';
+  }
+  window.KTStore={get,set,del,keys,applyImages,getNewsletter,getActivities,getGallery,getTopics,getMapEmbedUrl,getKidsPeriod,getHeroSeason,getHeroHeadline};
   window.KT_MAP_DEFAULT_ADDR = MAP_DEFAULT_ADDR;
   window.KT_KIDS_PERIOD_DEFAULT = KIDS_PERIOD_DEFAULT;
+  window.KT_HERO_SEASON_DEFAULT = HERO_SEASON_DEFAULT;
+  window.KT_HERO_HEADLINE_DEFAULT = HERO_HEADLINE_DEFAULT;
 })();

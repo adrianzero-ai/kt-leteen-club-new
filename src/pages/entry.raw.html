@@ -366,8 +366,8 @@ p{margin:0;text-wrap:pretty}
     <div class="track" id="track">
       <article class="slide s1" aria-label="秋冬活動季">
         <div class="halftone"></div>
-        <div class="season">觀塘樂Teen會 <span class="yr">2026</span> 秋冬活動季</div>
-        <div class="bubble"><h2>今個秋冬、<br><em>一齊</em>玩啲乜好？</h2></div>
+        <div class="season" id="heroSeason">觀塘樂Teen會 <span class="yr">2026</span> 秋冬活動季</div>
+        <div class="bubble"><h2 id="heroHeadline">今個秋冬、<br><em>一齊</em>玩啲乜好？</h2></div>
         <div class="badge"><div><b>新會訊</b>已經<br>出版喇！</div></div>
         <img class="m-l mascot" src="/static/mascots/mascot-mountain.png" alt="吉祥物山山">
         <img class="m-r mascot" src="/static/mascots/mascot-stone.png" alt="吉祥物石石">
@@ -635,6 +635,17 @@ if(window.KTStore && KTStore.applyImages) KTStore.applyImages();
 if(window.KTStore && KTStore.getKidsPeriod){
   KTStore.getKidsPeriod().then(p=>{
     document.getElementById('promoPeriod').textContent = p;
+  }).catch(()=>{});
+}
+
+/* ---------- 輪播 slide①主題文字／大字標語（讀取職員後台自訂內容，留空時維持頁面預設文字） ---------- */
+if(window.KTStore){
+  const escHtml=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  if(KTStore.getHeroSeason) KTStore.getHeroSeason().then(v=>{
+    if(v) document.getElementById('heroSeason').textContent = v;
+  }).catch(()=>{});
+  if(KTStore.getHeroHeadline) KTStore.getHeroHeadline().then(v=>{
+    if(v) document.getElementById('heroHeadline').innerHTML = escHtml(v).replace(/\n/g,'<br>');
   }).catch(()=>{});
 }
 </script>
