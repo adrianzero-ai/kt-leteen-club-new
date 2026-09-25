@@ -14,11 +14,12 @@
 2. **童心童玩活動頁** `/kids`
    - Hero、3 格快速資訊、篩選列（參加者／類別／月份／只顯示仲可以報名，sticky，存 `localStorage: kt-kids-filters`）
    - 活動卡 grid（示範資料，來源 `kids-data.js`）、狀態圖例（接受報名／名額緊張／額滿可候補／已額滿／即將開放）
-   - 詳情抽屜（右側滑出）：依狀態顯示對應 CTA；預留名額／候補表單（純前端示範，未串接後端）
+   - 詳情抽屜（右側滑出）：依狀態顯示對應 CTA。「接受報名／名額緊張」與「額滿・可候補」會直接連到職員後台上載的 **Microsoft Forms** 報名／候補表格連結（`target="_blank"`）；若該活動尚未上載連結，則按鈕停用並顯示「報名表／候補表尚未上載」，改請致電中心。
    - 報名四步驟、會訊卡、報名須知
 3. **職員後台** `/admin`
    - 登入（原型密碼寫死於前端 `admin.js`：`kthtc2026`，**上線前必須改為伺服器端驗證**）
    - 分頁：圖片及插畫／會訊／童心童玩活動／備份及還原
+   - 活動編輯表單新增「**Microsoft Forms 報名表連結**」欄位（`formUrl`），儲存時驗證須以 `http://` 或 `https://` 開頭；活動列表新增「報名表」欄，顯示已上載／未上載
    - 資料層 `kt-store.js` 使用瀏覽器 **IndexedDB**，不同電腦不共享，**必須替換為真正的伺服器 API**
 
 ## URL / 路由
@@ -40,29 +41,30 @@
   ```
   { id, title, cat, month, age, who, ages:['p1-2'|'p3-4'|'p5-6'|'parent'],
     date, time, place, fee, quota:int, left:int,
-    status:'open'|'few'|'wait'|'full'|'soon', desc, photo?:image }
+    status:'open'|'few'|'wait'|'full'|'soon', desc, photo?:image,
+    formUrl?:string  // 職員後台上載的 Microsoft Forms 報名／候補表連結
+  }
   ```
 - **儲存服務（目前）**：瀏覽器 `localStorage`（篩選狀態、分流選擇）+ `IndexedDB`（後台上載的圖片／會訊／活動資料，原型示範用，`kt-store.js`）
 
 ## 尚未實作 / 上線前必做（沿用設計稿 README 之上線清單）
-- [ ] 替換全部示範活動資料（`kids-data.js`）為中心確認之真實資料
+- [ ] 替換全部示範活動資料（`kids-data.js`）為中心確認之真實資料，並為每個活動填上真實的 Microsoft Forms 連結
 - [ ] 職員後台改為伺服器端登入及權限驗證（現時密碼寫死於前端，僅供原型演示）
-- [ ] 報名表單串接真正的後端 API（`POST /api/registrations`），並加入個人資料收集聲明（PICS）
+- [ ] 確認 Microsoft Forms 表格本身已設定好個人資料收集聲明（PICS）及所需欄位（現時報名／候補改由外部 Forms 承接，不再由本站後端接收表單資料）
 - [ ] 會訊 PDF 及圖片改用伺服器／雲端物件儲存（例如 Cloudflare R2），取代目前的瀏覽器 IndexedDB
 - [ ] 移除頁頂「網站原型」提示條
-- [ ] 建議 API：`GET/PUT /api/content/:key`、`GET/POST/PUT/DELETE /api/activities`、`POST /api/upload`、`POST /api/registrations`
+- [ ] 建議 API：`GET/PUT /api/content/:key`、`GET/POST/PUT/DELETE /api/activities`、`POST /api/upload`
 
 ## 建議後續開發步驟
-1. 設計並建立 Cloudflare D1 資料表（`activities`、`newsletters`、`content_images`、`registrations`），取代 `kt-store.js` 的 IndexedDB 邏輯（前台呼叫的 `KTStore.getNewsletter / getActivities / applyImages` 介面維持不變，只需把內部實作換成 fetch API）。
+1. 設計並建立 Cloudflare D1 資料表（`activities`（含 `form_url`）、`newsletters`、`content_images`），取代 `kt-store.js` 的 IndexedDB 邏輯（前台呼叫的 `KTStore.getNewsletter / getActivities / applyImages` 介面維持不變，只需把內部實作換成 fetch API）。
 2. 職員後台登入改為伺服器端 session／JWT 驗證，密碼或帳號存於 Cloudflare 環境變數／KV，不再寫死於前端。
 3. 圖片與 PDF 上傳改接 Cloudflare R2（`POST /api/upload`），並在活動、會訊資料中存 R2 物件的公開 URL。
-4. 報名表單串接後端，儲存至 D1 並加入通知職員的機制（Email／Webhook）。
-5. 視需要加入 `/api/registrations` 的防重複送出與基本驗證（電話格式、必填欄位）。
+4. 定期檢查 Microsoft Forms 的回應，或視需要改用 Power Automate／Webhook 將表單回應同步到中心內部系統或通知職員。
 
 ## 使用者導覽（原型示範）
 1. 開啟首頁 `/`，選擇「童心童玩」（兒童及家庭）或「青嵐紙 YouTHINK」（青年，外部連結）。
-2. 進入 `/kids` 後可用篩選列（參加者／類別／月份／只顯示可報名）快速找到活動，點卡片開啟右側詳情抽屜，示範「網上預留名額」或「登記候補」表單流程（純前端示範，未真正送出資料）。
-3. 職員可到 `/admin`（密碼 `kthtc2026`，僅原型示範）上載分流卡插畫、主視覺相片、會訊封面／PDF，及管理童心童玩活動列表（新增／編輯／刪除／改狀態），所有變更即時反映在前台頁面（僅限同一瀏覽器）。
+2. 進入 `/kids` 後可用篩選列（參加者／類別／月份／只顯示可報名）快速找到活動，點卡片開啟右側詳情抽屜；按「前往 Microsoft Forms 報名／登記候補」會在新分頁開啟該活動職員後台設定的 Microsoft Forms 連結完成報名。
+3. 職員可到 `/admin`（密碼 `kthtc2026`，僅原型示範）上載分流卡插畫、主視覺相片、會訊封面／PDF，管理童心童玩活動列表（新增／編輯／刪除／改狀態），並為每個活動填入對應的 **Microsoft Forms 報名表連結**，所有變更即時反映在前台頁面（僅限同一瀏覽器）。
 
 ## Deployment
 - **平台**：Cloudflare Pages（Hono + Vite）

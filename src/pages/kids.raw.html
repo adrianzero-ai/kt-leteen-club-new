@@ -186,8 +186,8 @@
   <div class="sh" id="how"><div><h2>點樣報名</h2><p>先到先得，額滿即止。個別活動須經面見挑選。</p></div></div>
   <div class="steps">
     <div class="step"><h3>揀活動</h3><p>喺上面篩選，睇清楚對象、日期同費用。</p></div>
-    <div class="step"><h3>填報名表</h3><p>網上預留名額，或到中心索取報名表。</p></div>
-    <div class="step"><h3>到中心繳費</h3><p>預留後 3 個工作天內到中心繳費，逾期名額會讓予候補。</p></div>
+    <div class="step"><h3>填 Microsoft Forms</h3><p>按「前往 Microsoft Forms 報名」填妥網上表格，或到中心索取報名表。</p></div>
+    <div class="step"><h3>到中心繳費</h3><p>提交表格後 3 個工作天內到中心繳費，逾期名額會讓予候補。</p></div>
     <div class="step"><h3>收確認通知</h3><p>職員會以電話或短訊確認。活動前如有改動亦會通知。</p></div>
   </div>
 
@@ -281,10 +281,17 @@
   function open(id){
     const a=A.find(x=>x.id===id); if(!a) return;
     const pct = Math.round((a.quota-a.left)/a.quota*100);
+    const hasForm = !!(a.formUrl && a.formUrl.trim());
     let cta;
-    if(a.status==='open'||a.status==='few') cta = `<button class="btn btn-coral" data-act="form">網上預留名額</button><a class="btn btn-ghost" href="tel:23426156"><i class="fa-solid fa-phone"></i> 致電 2342 6156 報名</a>`;
-    else if(a.status==='wait') cta = `<button class="btn btn-ink" data-act="form">登記候補</button><p class="fine">有人退出時，職員會按候補次序致電通知。</p>`;
-    else if(a.status==='soon') cta = `<button class="btn btn-ghost" disabled style="opacity:.6;cursor:not-allowed"><i class="fa-solid fa-clock"></i> 報名日期稍後公佈</button>`;
+    if(a.status==='open'||a.status==='few'){
+      cta = hasForm
+        ? `<a class="btn btn-coral" href="${a.formUrl}" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i> 前往 Microsoft Forms 報名</a><a class="btn btn-ghost" href="tel:23426156"><i class="fa-solid fa-phone"></i> 致電 2342 6156 報名</a>`
+        : `<button class="btn btn-ghost" disabled style="opacity:.6;cursor:not-allowed"><i class="fa-solid fa-clock"></i> 報名表尚未上載</button><a class="btn btn-ghost" href="tel:23426156"><i class="fa-solid fa-phone"></i> 致電 2342 6156 報名</a>`;
+    } else if(a.status==='wait'){
+      cta = hasForm
+        ? `<a class="btn btn-ink" href="${a.formUrl}" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i> 前往 Microsoft Forms 登記候補</a><p class="fine">有人退出時，職員會按候補次序致電通知。</p>`
+        : `<button class="btn btn-ghost" disabled style="opacity:.6;cursor:not-allowed"><i class="fa-solid fa-clock"></i> 候補表尚未上載</button><p class="fine">請致電 2342 6156 向職員查詢候補安排。</p>`;
+    } else if(a.status==='soon') cta = `<button class="btn btn-ghost" disabled style="opacity:.6;cursor:not-allowed"><i class="fa-solid fa-clock"></i> 報名日期稍後公佈</button>`;
     else cta = `<button class="btn btn-ghost" disabled style="opacity:.6;cursor:not-allowed"><i class="fa-solid fa-ban"></i> 此活動已額滿</button><p class="fine">可留意下期《童心童玩》會訊，或<a href="#list" data-act="close">睇其他活動</a>。</p>`;
     body.innerHTML = `
       <div class="ph ${a.photoUrl?'has-img':''}" ${a.photoUrl?`style="background-image:url('${a.photoUrl}')"`:''}>真實活動相片<br>${a.title}</div>
@@ -307,24 +314,7 @@
     drawer.classList.add('on'); scrim.classList.add('on'); drawer.setAttribute('aria-hidden','false');
     lastFocus=document.activeElement; document.getElementById('dx').focus();
     document.body.style.overflow='hidden';
-    body.querySelector('[data-act="form"]')?.addEventListener('click',()=>showForm(a));
     body.querySelector('[data-act="close"]')?.addEventListener('click',close);
-  }
-  function showForm(a){
-    const wait = a.status==='wait';
-    document.getElementById('cta').innerHTML = `
-      <form class="form" id="f">
-        <label>小朋友姓名<input required autocomplete="off"></label>
-        <label>就讀年級<select required><option value="">請選擇</option><option>小一</option><option>小二</option><option>小三</option><option>小四</option><option>小五</option><option>小六</option><option>家長</option></select></label>
-        <label>家長聯絡電話<input required inputmode="tel" pattern="[0-9 ]{8,}" placeholder="例如 9123 4567"></label>
-        <label>會員編號（如有）<input placeholder="非會員可留空"></label>
-        <button class="btn ${wait?'btn-ink':'btn-coral'}" type="submit">${wait?'確認登記候補':'確認預留'}</button>
-        <p class="fine" style="margin:0">預留後請於 3 個工作天內到中心繳費。</p>
-      </form>`;
-    document.getElementById('f').addEventListener('submit',e=>{
-      e.preventDefault();
-      document.getElementById('cta').innerHTML = `<div class="ok"><i class="fa-solid fa-circle-check"></i> ${wait?'已登記候補':'已預留名額'}（${a.id}）。職員會於 2 個工作天內致電確認。<br><span style="font-weight:500">原型示範：未有真正提交資料。</span></div>`;
-    });
   }
   function close(){
     drawer.classList.remove('on'); scrim.classList.remove('on'); drawer.setAttribute('aria-hidden','true');
