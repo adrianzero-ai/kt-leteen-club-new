@@ -36,17 +36,16 @@
 .sh h2{font-size:clamp(28px,3.2vw,38px);font-weight:900}
 .sh p{margin:6px 0 0;color:var(--ink-2)}
 
-/* Filters */
-.filters{background:#fff;border-radius:var(--r-lg);padding:20px 24px;box-shadow:var(--shadow);display:grid;gap:14px;position:sticky;top:84px;z-index:20}
-.frow{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}
-.frow > .lab{font-weight:700;font-size:14px;color:var(--ink-3);width:64px;flex:none}
-.pill{border:2px solid var(--line);background:#fff;border-radius:999px;min-height:40px;padding:0 16px;font:600 15px 'Noto Sans TC',sans-serif;cursor:pointer;color:var(--ink)}
-.pill:hover{border-color:var(--ink-3)}
-.pill[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
-.toggle{display:inline-flex;gap:8px;align-items:center;font-weight:600;font-size:15px;margin-left:auto;cursor:pointer;white-space:nowrap}
-.toggle input{width:20px;height:20px;accent-color:var(--teal)}
+/* Search */
+.search-box{position:relative;flex:none;width:320px}
+.search-box i{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--ink-3);font-size:15px}
+.search-box input{width:100%;min-height:48px;border:2px solid var(--line);border-radius:999px;padding:0 16px 0 42px;font:500 16px 'Noto Sans TC',sans-serif;background:#fff;color:var(--ink)}
+.search-box input:focus{border-color:var(--teal);outline:none}
+.search-box .clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;background:transparent;border-radius:50%;color:var(--ink-3);cursor:pointer;display:none}
+.search-box .clear:hover{background:#f3f0e8;color:var(--ink)}
+.search-box.has-val .clear{display:block}
+@media (max-width:640px){.search-box{width:100%}}
 .count{font-size:14px;color:var(--ink-3)}
-@media (max-width:860px){.filters{position:static}.frow > .lab{width:100%}.toggle{margin-left:0}}
 
 /* Cards */
 .grid-act{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px;margin-top:24px}
@@ -140,37 +139,12 @@
 
   <div class="sh" id="list">
     <div><h2>今期活動</h2></div>
+    <div class="search-box" id="searchBox">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="search" id="q" placeholder="搜尋活動名稱、內容、年齡…" aria-label="搜尋活動">
+      <button class="clear" id="qClear" aria-label="清除搜尋"><i class="fa-solid fa-xmark"></i></button>
+    </div>
   </div>
-
-  <section class="filters" aria-label="活動篩選">
-    <div class="frow" role="group" aria-label="參加者">
-      <span class="lab">參加者</span>
-      <button class="pill" data-f="who" data-v="all" aria-pressed="true">全部</button>
-      <button class="pill" data-f="who" data-v="p1-2" aria-pressed="false">小一至小二</button>
-      <button class="pill" data-f="who" data-v="p3-4" aria-pressed="false">小三至小四</button>
-      <button class="pill" data-f="who" data-v="p5-6" aria-pressed="false">小五至小六</button>
-      <button class="pill" data-f="who" data-v="parent" aria-pressed="false">家長</button>
-    </div>
-    <div class="frow" role="group" aria-label="類別">
-      <span class="lab">類別</span>
-      <button class="pill" data-f="cat" data-v="all" aria-pressed="true">全部</button>
-      <button class="pill" data-f="cat" data-v="興趣班" aria-pressed="false">興趣班</button>
-      <button class="pill" data-f="cat" data-v="學習支援" aria-pressed="false">學習支援</button>
-      <button class="pill" data-f="cat" data-v="親子活動" aria-pressed="false">親子活動</button>
-      <button class="pill" data-f="cat" data-v="家長講座" aria-pressed="false">家長講座</button>
-      <button class="pill" data-f="cat" data-v="小組" aria-pressed="false">小組</button>
-      <button class="pill" data-f="cat" data-v="節日活動" aria-pressed="false">節日活動</button>
-    </div>
-    <div class="frow" role="group" aria-label="月份">
-      <span class="lab">月份</span>
-      <button class="pill" data-f="month" data-v="all" aria-pressed="true">全部</button>
-      <button class="pill" data-f="month" data-v="10月" aria-pressed="false">10月</button>
-      <button class="pill" data-f="month" data-v="11月" aria-pressed="false">11月</button>
-      <button class="pill" data-f="month" data-v="12月" aria-pressed="false">12月</button>
-      <button class="pill" data-f="month" data-v="1月" aria-pressed="false">1月</button>
-      <label class="toggle"><input type="checkbox" id="onlyOpen"> 只顯示仲可以報名</label>
-    </div>
-  </section>
 
   <div class="legend" aria-label="報名狀態說明">
     <span>狀態：</span>
@@ -235,23 +209,23 @@
   else nb.addEventListener('click',e=>{e.preventDefault();alert('會訊 PDF 尚未上載（可於職員後台上載）');});
 
   const A = (await KTStore.getActivities()) || window.KIDS_ACTIVITIES, S = window.KIDS_STATUS, C = window.KIDS_CAT_BADGE;
-  const LS='kt-kids-filters';
-  const st = Object.assign({who:'all',cat:'all',month:'all',open:false}, JSON.parse(localStorage.getItem(LS)||'{}'));
+  const LS='kt-kids-search';
+  const st = Object.assign({q:''}, JSON.parse(localStorage.getItem(LS)||'{}'));
   const grid = document.getElementById('grid'), count = document.getElementById('count');
-  const onlyOpen = document.getElementById('onlyOpen');
+  const q = document.getElementById('q'), qBox = document.getElementById('searchBox'), qClear = document.getElementById('qClear');
+  q.value = st.q; qBox.classList.toggle('has-val', !!st.q);
 
   const statusHTML = s => `<span class="status ${S[s].cls}"><i class="fa-solid ${S[s].icon}"></i>${S[s].label}</span>`;
+  const norm = s => (s||'').toString().toLowerCase();
 
-  function syncPills(){
-    document.querySelectorAll('.pill').forEach(p=>p.setAttribute('aria-pressed', st[p.dataset.f]===p.dataset.v));
-    onlyOpen.checked = st.open;
+  function matches(a, kw){
+    if(!kw) return true;
+    const haystack = [a.title, a.desc, a.age, a.who, a.cat, a.place].map(norm).join(' ');
+    return kw.split(/\s+/).filter(Boolean).every(w => haystack.includes(w));
   }
   function render(){
-    const list = A.filter(a =>
-      (st.who==='all' || a.ages.includes(st.who)) &&
-      (st.cat==='all' || a.cat===st.cat) &&
-      (st.month==='all' || a.month===st.month) &&
-      (!st.open || a.status==='open' || a.status==='few'));
+    const kw = norm(st.q.trim());
+    const list = A.filter(a => matches(a, kw));
     count.textContent = `顯示 ${list.length} 個活動`;
     grid.innerHTML = list.length ? list.map(a=>`
       <button class="act ${a.status==='full'?'dim':''}" data-id="${a.id}" aria-label="${a.title}，${S[a.status].label}，查看詳情">
@@ -267,13 +241,13 @@
           <div class="ft"><b>${a.fee}</b><span class="more">詳情 <i class="fa-solid fa-arrow-right"></i></span></div>
         </div>
       </button>`).join('')
-      : `<div class="empty"><p style="margin:0 0 12px">暫時冇符合條件嘅活動。</p><button class="btn btn-ghost" id="reset">清除篩選</button></div>`;
-    document.getElementById('reset')?.addEventListener('click',()=>{Object.assign(st,{who:'all',cat:'all',month:'all',open:false});save();});
+      : `<div class="empty"><p style="margin:0 0 12px">搵唔到符合「${st.q}」嘅活動。</p><button class="btn btn-ghost" id="reset">清除搜尋</button></div>`;
+    document.getElementById('reset')?.addEventListener('click',()=>{ st.q=''; q.value=''; qBox.classList.remove('has-val'); save(); });
   }
-  function save(){ localStorage.setItem(LS, JSON.stringify(st)); syncPills(); render(); }
+  function save(){ localStorage.setItem(LS, JSON.stringify(st)); render(); }
 
-  document.querySelectorAll('.pill').forEach(p=>p.addEventListener('click',()=>{ st[p.dataset.f]=p.dataset.v; save(); }));
-  onlyOpen.addEventListener('change',()=>{ st.open=onlyOpen.checked; save(); });
+  q.addEventListener('input',()=>{ st.q=q.value; qBox.classList.toggle('has-val', !!q.value); save(); });
+  qClear.addEventListener('click',()=>{ st.q=''; q.value=''; qBox.classList.remove('has-val'); q.focus(); save(); });
 
   // Drawer
   const drawer=document.getElementById('drawer'), scrim=document.getElementById('scrim'), body=document.getElementById('dbody');
@@ -325,7 +299,7 @@
   document.getElementById('dx').addEventListener('click',close);
   document.addEventListener('keydown',e=>{ if(e.key==='Escape' && drawer.classList.contains('on')) close(); });
 
-  syncPills(); render();
+  render();
 })();
 </script>
 </body>
