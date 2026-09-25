@@ -107,6 +107,28 @@
 .topic p{margin:0;font-size:15px;color:var(--ink-2);white-space:pre-line;line-height:1.6}
 @media (max-width:700px){.topic{grid-template-columns:1fr}}
 
+/* Mascots (社區小夥伴) */
+.mascots{margin-top:56px;background:linear-gradient(180deg,#fff6e6,#fff);border-radius:var(--r-lg);padding:36px 32px;border:2px solid var(--line)}
+.mascots-head{text-align:center;max-width:640px;margin:0 auto 28px}
+.mascots-head h2{font-size:clamp(24px,2.8vw,30px);font-weight:900}
+.mascots-head p{margin:8px 0 0;color:var(--ink-2);font-size:15px}
+.mascot-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.mascot-card{border-radius:var(--r-lg);padding:22px 20px 24px;text-align:center;box-shadow:var(--shadow);border:2px solid var(--line);transition:transform .2s, box-shadow .2s}
+.mascot-card:hover{transform:translateY(-6px);box-shadow:var(--shadow-hi)}
+.mascot-card img{width:100%;max-width:180px;height:130px;object-fit:contain;margin:0 auto 14px;display:block}
+.mascot-card h3{font-size:19px;font-weight:800;margin-bottom:6px;letter-spacing:.04em}
+.mascot-card p{margin:0;font-size:14px;color:var(--ink-2);line-height:1.65}
+.mascot-card b{color:var(--ink)}
+.mascot-card.mc-teal{background:var(--teal-lt)}
+.mascot-card.mc-purple{background:var(--purple-lt)}
+.mascot-card.mc-coral{background:var(--coral-lt)}
+@media (max-width:860px){.mascot-grid{grid-template-columns:1fr}}
+
+/* Section-head mascot accents */
+.sh{position:relative}
+.sh-mascot{position:absolute;right:2px;bottom:-2px;width:68px;filter:drop-shadow(0 10px 16px rgba(120,72,20,.22));pointer-events:none}
+@media (max-width:760px){.sh-mascot{display:none}}
+
 /* Map (地圖) */
 .map-wrap{display:grid;grid-template-columns:1fr 1.3fr;gap:24px;margin-top:24px;align-items:stretch}
 .map-embed{border-radius:var(--r-lg);overflow:hidden;border:2px solid var(--line);min-height:280px}
@@ -188,6 +210,30 @@
     <div class="fact"><i class="fa-solid fa-phone" style="background:var(--teal-lt);color:var(--teal-dk)"></i><div><b>查詢 2342 6156</b><span>親臨中心或致電報名</span></div></div>
   </div>
 
+  <section class="mascots" aria-labelledby="mascotsTitle">
+    <div class="mascots-head">
+      <h2 id="mascotsTitle">認識我們嘅社區小夥伴</h2>
+      <p>三位吉祥物都係從觀塘社區地標中誕生，陪小朋友一齊玩、一齊成長。</p>
+    </div>
+    <div class="mascot-grid">
+      <div class="mascot-card mc-teal">
+        <img src="/static/mascots/mascot-mountain.png" alt="吉祥物「山山」，以大上托山頂花崗岩為原型的圓潤山形角色" loading="lazy">
+        <h3>山山</h3>
+        <p>靈感來自<b>大上托山頂</b>同花崗岩嘅顏色，穩重又親切，代表社區嘅靠山。</p>
+      </div>
+      <div class="mascot-card mc-purple">
+        <img src="/static/mascots/mascot-bridge.png" alt="吉祥物「橋橋」，一對雙生橋墩加鋼架天橋角色，靈感來自安達邨及安泰邨的天橋" loading="lazy">
+        <h3>橋橋</h3>
+        <p>參考<b>安達邨與安泰邨</b>之間落山嘅天橋，雙胞胎造型代表連繫社區、彼此守望。</p>
+      </div>
+      <div class="mascot-card mc-coral">
+        <img src="/static/mascots/mascot-stone.png" alt="吉祥物「石石」，以石獅子為原型的可愛守護獸角色" loading="lazy">
+        <h3>石石</h3>
+        <p>參考社區入口嘅<b>石獅子</b>，圓渾憨厚，守護每一位嚟中心玩耍嘅小朋友。</p>
+      </div>
+    </div>
+  </section>
+
   <div class="sh" id="list">
     <div><h2>今期活動</h2></div>
     <div class="search-box" id="searchBox">
@@ -208,7 +254,7 @@
 
   <div class="grid-act" id="grid"></div>
 
-  <div class="sh" id="how"><div><h2>點樣報名</h2><p>先到先得，額滿即止。個別活動須經面見挑選。</p></div></div>
+  <div class="sh" id="how"><div><h2>點樣報名</h2><p>先到先得，額滿即止。個別活動須經面見挑選。</p></div><img class="sh-mascot" src="/static/mascots/mascot-bridge.png" alt="" loading="lazy"></div>
   <div class="steps">
     <div class="step"><h3>揀活動</h3><p>喺上面篩選，睇清楚對象、日期同費用。</p></div>
     <div class="step"><h3>填 Microsoft Forms</h3><p>按「前往 Microsoft Forms 報名」填妥網上表格，或到中心索取報名表。</p></div>
@@ -243,7 +289,7 @@
     </div>
   </div>
 
-  <div class="sh" id="map"><div><h2>中心位置</h2><p>歡迎親臨中心報名、查詢或索取活動資料。</p></div></div>
+  <div class="sh" id="map"><div><h2>中心位置</h2><p>歡迎親臨中心報名、查詢或索取活動資料。</p></div><img class="sh-mascot" src="/static/mascots/mascot-stone.png" alt="" loading="lazy"></div>
   <div class="map-wrap">
     <div class="map-embed" id="mapEmbed">
       <iframe id="mapFrame" title="觀塘樂Teen會地圖" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
