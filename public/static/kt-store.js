@@ -79,6 +79,13 @@
     if(m.embedUrl) return m.embedUrl;
     return mapEmbedFromAddr(m.address || MAP_DEFAULT_ADDR);
   }
-  window.KTStore={get,set,del,keys,applyImages,getNewsletter,getActivities,getGallery,getTopics,getMapEmbedUrl};
+  // 童心童玩頁頂部顯示嘅活動期間文字（例：「2026年10月至2027年1月」），由職員後台自訂
+  const KIDS_PERIOD_DEFAULT = '2026年10月至2027年1月';
+  async function getKidsPeriod(){
+    const v = await get('kids.period');
+    return (v && String(v).trim()) || KIDS_PERIOD_DEFAULT;
+  }
+  window.KTStore={get,set,del,keys,applyImages,getNewsletter,getActivities,getGallery,getTopics,getMapEmbedUrl,getKidsPeriod};
   window.KT_MAP_DEFAULT_ADDR = MAP_DEFAULT_ADDR;
+  window.KT_KIDS_PERIOD_DEFAULT = KIDS_PERIOD_DEFAULT;
 })();

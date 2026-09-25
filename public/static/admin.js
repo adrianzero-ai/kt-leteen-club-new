@@ -22,7 +22,7 @@ let inited=false;
 function init(){
   if(inited) return; inited=true;
   const tab=localStorage.getItem('kt-admin-tab'); if(tab) document.querySelector(`.side nav button[data-tab="${tab}"]`)?.click();
-  renderImages(); renderNews(); renderActs(); renderGallery(); renderTopics(); renderMap();
+  renderImages(); renderNews(); renderActs(); renderGallery(); renderTopics(); renderKidsPeriod(); renderMap();
 }
 
 function setPh(el,blob,{contain}={}){
@@ -42,6 +42,20 @@ const SLOTS=[
   {k:'img.doorYouth', name:'分流卡插畫 · 青年', where:'分流入口頁 › 右卡', ratio:'16:9', cool:true},
   {k:'img.kidsHero', name:'童心童玩主視覺相片', where:'童心童玩頁 › 頂部大圖', ratio:'16:9', cool:false},
 ];
+/* ---------- 童心童玩活動期間 ---------- */
+async function renderKidsPeriod(){
+  $('kidsPeriod').value = await S.getKidsPeriod();
+}
+$('kidsPeriodSave').addEventListener('click',async()=>{
+  const v=$('kidsPeriod').value.trim();
+  if(!v){toast('請輸入活動期間文字');return;}
+  await S.set('kids.period',v); toast('已更新活動期間'); renderKidsPeriod();
+});
+$('kidsPeriodReset').addEventListener('click',async()=>{
+  if(!confirm('還原為預設期間？')) return;
+  await S.del('kids.period'); toast('已還原預設期間'); renderKidsPeriod();
+});
+
 /* ---------- 中心位置地圖 ---------- */
 async function renderMap(){
   const m = await S.get('map.config')||{};

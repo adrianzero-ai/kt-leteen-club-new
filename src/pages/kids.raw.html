@@ -149,6 +149,19 @@
 @media (max-width:860px){.steps{grid-template-columns:1fr 1fr}}
 @media (max-width:520px){.steps{grid-template-columns:1fr}}
 
+/* 會員優惠（童心童玩專屬） */
+.member-grid{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:20px;margin-top:24px;align-items:stretch}
+.member-intro{background:#fff;border-radius:var(--r-lg);padding:26px;border:2px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.member-intro h3{font-size:21px;font-weight:800;margin-bottom:8px}
+.member-intro p{margin:0 0 16px;color:var(--ink-2);font-size:15px;line-height:1.6}
+.plan-card{background:#fff;border-radius:var(--r-lg);padding:24px;border:2px solid var(--line);display:flex;flex-direction:column}
+.plan-card.hi{background:var(--coral-lt);border-color:transparent}
+.plan-card h4{margin:0 0 10px;font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px}
+.plan-card .price{font-size:36px;font-weight:800;line-height:1;font-family:'Baloo 2'}
+.plan-card .price span{font-size:14px;color:var(--ink-3);font-weight:600;font-family:'Noto Sans TC'}
+.plan-card ul{margin:12px 0 0;padding-left:18px;font-size:14px;color:var(--ink-2);display:grid;gap:6px}
+@media (max-width:860px){.member-grid{grid-template-columns:1fr}}
+
 /* Newsletter + notes */
 .two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
 @media (max-width:860px){.two{grid-template-columns:1fr}}
@@ -193,9 +206,9 @@
 
   <section class="k-hero">
     <div>
-      <span class="badge b-coral"><i class="fa-solid fa-child-reaching"></i> 兒童及家庭活動 · 2026年10月至2027年1月</span>
+      <span class="badge b-coral"><i class="fa-solid fa-child-reaching"></i> 兒童及家庭活動 · <span id="heroPeriod">2026年10月至2027年1月</span></span>
       <h1 class="fh" style="margin-top:14px">童心童玩<span>一齊玩、一齊學、一齊成長</span></h1>
-      <p>為觀塘區 6 至 12 歲小朋友及家長而設的興趣班、學習支援、親子活動同家長講座。</p>
+      <p>為觀塘區6至12歲小童及家長而設的興趣班、小組、學習支援、親子及家長活動。</p>
       <div class="ctas">
         <a class="btn btn-coral" href="#list"><i class="fa-solid fa-calendar-check"></i> 睇今期活動</a>
         <a class="btn btn-ghost" href="#how"><i class="fa-solid fa-circle-question"></i> 點樣報名</a>
@@ -260,6 +273,33 @@
     <div class="step"><h3>填 Microsoft Forms</h3><p>按「前往 Microsoft Forms 報名」填妥網上表格，或到中心索取報名表。</p></div>
     <div class="step"><h3>到中心繳費</h3><p>提交表格後 3 個工作天內到中心繳費，逾期名額會讓予候補。</p></div>
     <div class="step"><h3>收確認通知</h3><p>職員會以電話或短訊確認。活動前如有改動亦會通知。</p></div>
+  </div>
+
+  <div class="sh" id="membership"><div><h2>會員優惠</h2><p>成為會員即可以優惠價參加童心童玩所有活動，並享指定商戶優惠。</p></div></div>
+  <div class="member-grid">
+    <div class="member-intro">
+      <h3>點樣成為會員？</h3>
+      <p>帶備身份證明文件及會費，親身到中心辦理即可。經濟有困難嘅家庭，可向職員申請豁免年費，唔想因為費用錯過同小朋友一齊玩嘅機會。</p>
+      <a class="btn btn-ink" href="tel:23426156"><i class="fa-solid fa-phone"></i> 致電 2342 6156 查詢</a>
+    </div>
+    <div class="plan-card">
+      <h4><i class="fa-solid fa-user" style="color:var(--coral-dk)"></i> 個人會員</h4>
+      <div class="price">$29 <span>／每人每年</span></div>
+      <ul>
+        <li>6 至 24 歲小童及青年</li>
+        <li>以會員價參加童心童玩活動</li>
+        <li>可申請經濟豁免</li>
+      </ul>
+    </div>
+    <div class="plan-card hi">
+      <h4><i class="fa-solid fa-people-roof" style="color:var(--coral-dk)"></i> 家庭會員</h4>
+      <div class="price">$60 <span>／每家庭每年</span></div>
+      <ul>
+        <li>6 歲或以上直系親屬</li>
+        <li>其中一人須符合個人會員資格</li>
+        <li>全家以會員價參加親子活動</li>
+      </ul>
+    </div>
   </div>
 
   <div class="sh" id="topics"><div><h2>主題分享</h2><p>中心職員定期更新嘅小貼士同活動精選。</p></div></div>
@@ -329,6 +369,9 @@
 <script src="/static/kids-data.js"></script>
 <script>
 (async function(){
+  // 頂部活動期間（後台上載，例：「2026年10月至2027年1月」）
+  document.getElementById('heroPeriod').textContent = await KTStore.getKidsPeriod();
+
   // 會訊（後台上載）
   const nl = await KTStore.getNewsletter('kids');
   document.getElementById('nlTitle').textContent = nl.title;
