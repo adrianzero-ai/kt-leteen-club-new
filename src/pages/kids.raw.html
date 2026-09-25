@@ -494,15 +494,15 @@
   function open(id){
     const a=A.find(x=>x.id===id); if(!a) return;
     const pct = Math.round((a.quota-a.left)/a.quota*100);
-    const hasForm = !!(a.formUrl && a.formUrl.trim());
+    const hasForm = !!kidsFormUrl;
     let cta;
     if(a.status==='open'||a.status==='few'){
       cta = hasForm
-        ? `<a class="btn btn-coral" href="${a.formUrl}" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i> 前往 Microsoft Forms 報名</a><a class="btn btn-ghost" href="tel:23426156"><i class="fa-solid fa-phone"></i> 致電 2342 6156 報名</a>`
+        ? `<a class="btn btn-coral" href="${kidsFormUrl}" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i> 前往 Microsoft Forms 報名</a><a class="btn btn-ghost" href="tel:23426156"><i class="fa-solid fa-phone"></i> 致電 2342 6156 報名</a>`
         : `<button class="btn btn-ghost" disabled style="opacity:.6;cursor:not-allowed"><i class="fa-solid fa-clock"></i> 報名表尚未上載</button><a class="btn btn-ghost" href="tel:23426156"><i class="fa-solid fa-phone"></i> 致電 2342 6156 報名</a>`;
     } else if(a.status==='wait'){
       cta = hasForm
-        ? `<a class="btn btn-ink" href="${a.formUrl}" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i> 前往 Microsoft Forms 登記候補</a><p class="fine">有人退出時，職員會按候補次序致電通知。</p>`
+        ? `<a class="btn btn-ink" href="${kidsFormUrl}" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i> 前往 Microsoft Forms 登記候補</a><p class="fine">有人退出時，職員會按候補次序以 WhatsApp 通知。</p>`
         : `<button class="btn btn-ghost" disabled style="opacity:.6;cursor:not-allowed"><i class="fa-solid fa-clock"></i> 候補表尚未上載</button><p class="fine">請致電 2342 6156 向職員查詢候補安排。</p>`;
     } else if(a.status==='soon') cta = `<button class="btn btn-ghost" disabled style="opacity:.6;cursor:not-allowed"><i class="fa-solid fa-clock"></i> 報名日期稍後公佈</button>`;
     else cta = `<button class="btn btn-ghost" disabled style="opacity:.6;cursor:not-allowed"><i class="fa-solid fa-ban"></i> 此活動已額滿</button><p class="fine">可留意下期《童心童玩》會訊，或<a href="#list" data-act="close">睇其他活動</a>。</p>`;

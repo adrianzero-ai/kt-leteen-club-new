@@ -58,6 +58,13 @@
         <div class="acts-row"><button class="btn btn-ink sm" id="kidsPeriodSave"><i class="fa-solid fa-check"></i> 儲存</button><button class="linkbtn" id="kidsPeriodReset">還原預設</button></div>
       </div>
 
+      <header class="th" style="margin-top:32px"><h2>點樣報名／立即報名 · Microsoft Forms 連結</h2><p>童心童玩頁「點樣報名」區塊嘅報名按鈕連結，所有活動共用同一個 Microsoft Forms 連結，不再需要逐個活動個別上載。</p></header>
+      <div class="map-panel">
+        <label>Microsoft Forms 報名表連結<input id="kidsFormUrl" type="url" placeholder="https://forms.office.com/r/…"></label>
+        <p class="hint">留空時，前台「點樣報名」按鈕會顯示「報名表暫未上載」，並提示先致電中心查詢。</p>
+        <div class="acts-row"><button class="btn btn-ink sm" id="kidsFormUrlSave"><i class="fa-solid fa-check"></i> 儲存</button><button class="linkbtn" id="kidsFormUrlReset">清除</button></div>
+      </div>
+
       <header class="th" style="margin-top:32px"><h2>首頁輪播主題文字</h2><p>首頁最頂輪播第 1 張圖（秋冬活動季）嘅標題文字，可隨季節更改；留空並按「還原預設」會使用頁面原本文字。</p></header>
       <div class="map-panel">
         <label>小標題（例：「觀塘樂Teen會 2026 秋冬活動季」）<input id="heroSeason" placeholder="觀塘樂Teen會 2026 秋冬活動季"></label>
@@ -88,7 +95,7 @@
         <button class="btn btn-coral" id="addAct"><i class="fa-solid fa-plus"></i> 新增活動</button>
       </header>
       <div class="table-wrap"><table class="acts" id="actTable">
-        <thead><tr><th>相片</th><th>活動</th><th>類別</th><th>月份</th><th>名額</th><th>狀態</th><th>報名表</th><th></th></tr></thead>
+        <thead><tr><th>相片</th><th>活動</th><th>類別</th><th>月份</th><th>名額</th><th>狀態</th><th></th></tr></thead>
         <tbody></tbody>
       </table></div>
     </section>
@@ -155,8 +162,6 @@
       <label class="full">報名狀態<select name="status">
         <option value="open">接受報名</option><option value="few">名額緊張</option><option value="wait">額滿 · 可候補</option><option value="full">已額滿</option><option value="soon">即將開放</option>
       </select></label>
-      <label class="full">Microsoft Forms 報名表連結<input name="formUrl" type="url" placeholder="https://forms.office.com/r/…"></label>
-      <p class="full hint" style="margin:-6px 0 0">留空時，前台「接受報名／名額緊張／額滿可候補」會顯示「表格尚未上載」，並提示致電中心。</p>
       <label class="full">活動簡介<textarea name="desc" rows="3"></textarea></label>
     </div>
   </div>

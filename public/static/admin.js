@@ -29,7 +29,7 @@ let inited=false;
 function init(){
   if(inited) return; inited=true;
   const tab=localStorage.getItem('kt-admin-tab'); if(tab) document.querySelector(`.side nav button[data-tab="${tab}"]`)?.click();
-  renderImages(); renderNews(); renderActs(); renderGallery(); renderTopics(); renderKidsPeriod(); renderHero(); renderMap();
+  renderImages(); renderNews(); renderActs(); renderGallery(); renderTopics(); renderKidsPeriod(); renderFormUrl(); renderHero(); renderMap();
 }
 
 function setPh(el,blob,{contain}={}){
@@ -65,6 +65,21 @@ $('kidsPeriodSave').addEventListener('click',async()=>{
 $('kidsPeriodReset').addEventListener('click',async()=>{
   if(!confirm('還原為預設期間？')) return;
   await S.del('kids.period'); toast('已還原預設期間'); renderKidsPeriod();
+});
+
+/* ---------- 點樣報名／立即報名 · Microsoft Forms 連結（全部活動共用） ---------- */
+async function renderFormUrl(){
+  $('kidsFormUrl').value = await S.getFormUrl();
+}
+$('kidsFormUrlSave').addEventListener('click',async()=>{
+  const v=$('kidsFormUrl').value.trim();
+  if(v && !/^https?:\/\//.test(v)){toast('Microsoft Forms 連結須以 http:// 或 https:// 開頭');return;}
+  if(v) await S.set('kids.formUrl',v); else await S.del('kids.formUrl');
+  toast('已更新報名表連結'); renderFormUrl();
+});
+$('kidsFormUrlReset').addEventListener('click',async()=>{
+  if(!confirm('清除報名表連結？前台會顯示「報名表暫未上載」。')) return;
+  await S.del('kids.formUrl'); toast('已清除'); renderFormUrl();
 });
 
 /* ---------- 首頁輪播主題文字 ---------- */
@@ -173,7 +188,6 @@ async function renderActs(){
     <td class="t"><b>${a.title}</b><small>${a.id} · ${a.date||''}</small></td>
     <td>${a.cat}</td><td>${a.month}</td><td>${a.status==='soon'?'—':(a.left+' / '+a.quota)}</td>
     <td><select data-st="${i}" aria-label="狀態">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===a.status?'selected':''}>${v}</option>`).join('')}</select></td>
-    <td>${a.formUrl?`<span class="tag-ok">已上載</span>`:`<span class="tag-no">未上載</span>`}</td>
     <td class="ops"><button class="icon-btn" data-ed="${i}" aria-label="編輯"><i class="fa-solid fa-pen"></i></button><button class="icon-btn del" data-del="${i}" aria-label="刪除"><i class="fa-regular fa-trash-can"></i></button></td>
   </tr>`).join('');
   tb.querySelectorAll('.thumb').forEach(t=>setPh(t,l[t.dataset.i].photo));
@@ -185,7 +199,7 @@ let editing=null, pendingPhoto;
 const F=$('actForm');
 async function openForm(i){
   const l=await loadActs();
-  const blank={id:'K'+String(l.length+1).padStart(2,'0'),title:'',cat:'興趣班',month:'10月',age:'',who:'',ages:[],date:'',time:'',place:'觀塘樂Teen會',fee:'',quota:10,left:10,status:'soon',desc:'',formUrl:''};
+  const blank={id:'K'+String(l.length+1).padStart(2,'0'),title:'',cat:'興趣班',month:'10月',age:'',who:'',ages:[],date:'',time:'',place:'觀塘樂Teen會',fee:'',quota:10,left:10,status:'soon',desc:''};
   const a = i==null ? blank : l[i];
   editing=i; pendingPhoto=a.photo;
   $('mTitle').textContent = i==null?'新增活動':'編輯活動 · '+a.id;
@@ -214,7 +228,6 @@ F.addEventListener('submit',async e=>{
   a.ages=[...F.querySelectorAll('input[name=ages]:checked')].map(x=>x.value);
   if(!a.ages.length){toast('請最少選一個篩選用參加者');return;}
   if(a.left>a.quota){toast('尚餘名額不可多於總名額');return;}
-  if(a.formUrl && !/^https?:\/\//.test(a.formUrl)){toast('Microsoft Forms 連結須以 http:// 或 https:// 開頭');return;}
   if(pendingPhoto instanceof Blob) a.photo=pendingPhoto; else delete a.photo;
   delete a.photoUrl;
   if(editing==null) l.push(a); else l[editing]=a;
