@@ -1,7 +1,7 @@
 (function(){
 const $=id=>document.getElementById(id);
 const S=KTStore;
-const PASS='kthtc'; // 原型示範密碼，正式上線改用伺服器登入
+const PASS='kthtc2026'; // 原型示範密碼，正式上線改用伺服器登入
 let tt; const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2200);};
 const MAX=5*1024*1024;
 
