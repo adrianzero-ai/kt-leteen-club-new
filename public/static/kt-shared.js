@@ -11,7 +11,6 @@
   const hdr = document.getElementById('hdr');
   if (hdr) {
     hdr.outerHTML = `
-    <div class="proto-bar">網站原型 · 活動內容為<b>示範資料</b>，正式上線前請以中心確認之日期、費用及名額替換</div>
     <header class="hdr"><div class="wrap">
       <a class="logo" href="/" aria-label="觀塘樂Teen會 首頁">
         <img class="logo-img" src="/static/assets/logo.png" alt="樂Teen會@觀塘">

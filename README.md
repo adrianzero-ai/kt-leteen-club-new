@@ -66,7 +66,6 @@
 - [ ] 職員後台改為伺服器端登入及權限驗證（現時密碼寫死於前端，僅供原型演示）
 - [ ] 確認 Microsoft Forms 表格本身已設定好個人資料收集聲明（PICS）及所需欄位（現時報名／候補改由外部 Forms 承接，不再由本站後端接收表單資料）
 - [ ] 會訊 PDF 及圖片（包括活動回顧相片、主題內容相片、地圖）改用伺服器／雲端物件儲存（例如 Cloudflare R2），取代目前的瀏覽器 IndexedDB
-- [ ] 移除頁頂「網站原型」提示條
 - [ ] 建議 API：`GET/PUT /api/content/:key`、`GET/POST/PUT/DELETE /api/activities`、`GET/POST/PUT/DELETE /api/gallery`、`GET/POST/PUT/DELETE /api/topics`、`POST /api/upload`
 
 ## 建議後續開發步驟

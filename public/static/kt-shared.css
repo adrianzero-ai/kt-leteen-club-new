@@ -28,8 +28,6 @@ p{text-wrap:pretty}
 :focus-visible{outline:3px solid var(--teal);outline-offset:3px;border-radius:8px}
 
 /* 原型提示條 */
-.proto-bar{background:#1f2937;color:#f3f4f6;font-size:13px;padding:8px 0;text-align:center}
-.proto-bar b{color:var(--sun)}
 
 /* Header */
 .hdr{position:sticky;top:0;z-index:40;background:rgba(255,251,243,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
