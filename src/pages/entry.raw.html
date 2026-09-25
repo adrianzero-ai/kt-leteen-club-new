@@ -66,8 +66,6 @@ p{margin:0;text-wrap:pretty}
 .promo .wrap{display:flex;align-items:center;justify-content:center;gap:18px;height:54px;font-weight:700}
 .promo .tag{background:#fff;color:var(--coral-dk);font-size:12.5px;padding:3px 10px;border-radius:6px;font-weight:900}
 .promo .big{font:800 26px 'Baloo 2';color:var(--sun);line-height:1}
-.promo .go{background:var(--ink);color:#fff;font-size:13px;padding:6px 14px;border-radius:999px;display:inline-flex;gap:6px;align-items:center}
-.promo .go:hover{background:#000}
 
 /* ---------- 歡迎條 ---------- */
 .welcome{background:#fff;border-bottom:1px solid var(--line)}
@@ -222,23 +220,6 @@ p{margin:0;text-wrap:pretty}
 .remember{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink-2);margin-top:auto;padding-top:10px;border-top:1px dashed var(--line);cursor:pointer}
 .remember input{width:18px;height:18px;accent-color:var(--ink)}
 
-/* ---------- 精選活動 ---------- */
-.acts-wrap{position:relative}
-.acts{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 4*14px)/5);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px}
-.acts::-webkit-scrollbar{display:none}
-.act{scroll-snap-align:start;background:#fff;border-radius:14px;border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
-.act:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
-.act .ph{aspect-ratio:4/3;border-radius:0}
-.act .b{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
-.act .cat{font-size:12px;font-weight:900}
-.act h4{font-size:15.5px;line-height:1.35}
-.act .meta{font-size:12.5px;color:var(--ink-3)}
-.st{margin-top:auto;align-self:flex-start;display:inline-flex;gap:5px;align-items:center;font-size:12.5px;font-weight:900;padding:2px 9px;border-radius:7px;border:2px solid currentColor}
-.st-open{color:#0f766e}.st-few{color:#a16207}.st-wait{color:#c2410c}.st-soon{color:var(--purple-dk)}
-.acts-arrow{position:absolute;top:38%;width:40px;height:40px;border-radius:50%;border:0;background:#fff;box-shadow:0 6px 16px -6px rgba(0,0,0,.35);cursor:pointer;z-index:2}
-.acts-arrow:hover{background:var(--ink);color:#fff}
-.acts-arrow.l{left:-18px}.acts-arrow.r{right:-18px}
-
 /* ---------- 吉祥物 ---------- */
 .friends{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .fr{border-radius:22px;padding:22px;display:flex;gap:18px;align-items:center;transition:transform .2s}
@@ -290,7 +271,6 @@ p{margin:0;text-wrap:pretty}
   .quick a:nth-child(n+5){display:none}
   .tiles{grid-template-columns:repeat(3,1fr)}
   .split{grid-template-columns:1fr 1fr}.helper{grid-column:1/-1}
-  .acts{grid-auto-columns:calc((100% - 2*14px)/3)}
   .duo{grid-template-columns:1fr}
 }
 @media (max-width:820px){
@@ -317,8 +297,6 @@ p{margin:0;text-wrap:pretty}
   .s4{flex-direction:column;gap:20px;padding:26px}.s4 .pc{width:150px;padding:14px 16px}.s4 .pc .n{font-size:40px}
   .tiles{grid-template-columns:repeat(2,1fr)}
   .split{grid-template-columns:1fr}
-  .acts{grid-auto-columns:70%}
-  .acts-arrow{display:none}
   .member{grid-template-columns:1fr 1fr}.member>div:first-child{grid-column:1/-1}
   .ftr .grid{grid-template-columns:1fr}
 }
@@ -353,7 +331,6 @@ p{margin:0;text-wrap:pretty}
   <span class="tag">新一期</span>
   <span><span id="promoPeriod">2026年10月至2027年1月</span> 活動</span>
   <span class="big fh">現正接受報名</span>
-  <a class="go" href="#acts">睇精選活動 <i class="fa-solid fa-chevron-right"></i></a>
 </div></div>
 
 <div class="welcome"><div class="wrap">
@@ -462,19 +439,9 @@ p{margin:0;text-wrap:pretty}
       </div>
     </section>
 
-    <!-- 精選活動 -->
-    <section class="sec" id="acts" data-screen-label="04 精選活動">
-      <div class="sec-h"><h2><span class="n">02</span>精選活動</h2><p>童心童玩 · 接受報名中</p><a class="more" href="/kids">全部活動 <i class="fa-solid fa-chevron-right"></i></a></div>
-      <div class="acts-wrap">
-        <button class="acts-arrow l" aria-label="向左"><i class="fa-solid fa-chevron-left"></i></button>
-        <div class="acts" id="actsList"></div>
-        <button class="acts-arrow r" aria-label="向右"><i class="fa-solid fa-chevron-right"></i></button>
-      </div>
-    </section>
-
     <!-- 吉祥物 -->
-    <section class="sec" id="friends" data-screen-label="05 社區小夥伴">
-      <div class="sec-h"><h2><span class="n">03</span>認識我哋嘅社區小夥伴</h2><p>三位吉祥物都係從觀塘社區地標中誕生</p></div>
+    <section class="sec" id="friends" data-screen-label="04 社區小夥伴">
+      <div class="sec-h"><h2><span class="n">02</span>認識我哋嘅社區小夥伴</h2><p>三位吉祥物都係從觀塘社區地標中誕生</p></div>
       <div class="friends">
         <div class="fr f-teal"><img src="/static/mascots/mascot-mountain.png" alt=""><div><h3>山山</h3><p>靈感來自<b>大上托山頂</b>同花崗岩嘅顏色，穩重又親切，代表社區嘅靠山。</p></div></div>
         <div class="fr f-purple"><img src="/static/mascots/mascot-bridge.png" alt=""><div><h3>橋橋</h3><p>參考<b>安達邨與安泰邨</b>之間落山嘅天橋，雙胞胎造型代表連繫社區、彼此守望。</p></div></div>
@@ -483,7 +450,7 @@ p{margin:0;text-wrap:pretty}
     </section>
 
     <!-- 會員＋會訊 -->
-    <section class="sec" data-screen-label="06 會員及會訊">
+    <section class="sec" data-screen-label="05 會員及會訊">
       <div class="duo">
         <div class="box member" id="member">
           <div>
@@ -589,43 +556,12 @@ document.getElementById('search').addEventListener('submit',e=>{
   }));
 })();
 
-/* ---------- 精選活動（示範資料，正式版讀取 KTStore.getActivities()） ---------- */
-(function(){
-  const ACTS=[
-    {t:'小小科學家：廚房實驗室',c:'興趣班',a:'6–8 歲',d:'逢星期六（共4堂）',s:'open'},
-    {t:'親子桌遊夜',c:'親子活動',a:'6 歲或以上＋家長',d:'星期五 7:30pm',s:'few'},
-    {t:'功課輔導小組',c:'學習支援',a:'8–12 歲',d:'逢星期二、四',s:'wait'},
-    {t:'家長講座：同孩子傾好一次偈',c:'家長講座',a:'家長',d:'星期六上午',s:'open'},
-    {t:'聖誕手作工作坊',c:'節日活動',a:'6–12 歲',d:'12月',s:'soon'},
-    {t:'小組：情緒小偵探',c:'小組',a:'8–10 歲',d:'逢星期三',s:'open'},
-  ];
-  const ST={open:['st-open','fa-circle-check','接受報名'],few:['st-few','fa-hourglass-half','名額緊張'],wait:['st-wait','fa-list-ol','額滿・可候補'],soon:['st-soon','fa-clock','即將開放']};
-  const CC={'興趣班':'var(--coral-dk)','親子活動':'var(--sun-dk)','學習支援':'var(--teal-dk)','家長講座':'var(--purple-dk)','節日活動':'var(--coral-dk)','小組':'var(--teal-dk)'};
-  const list=document.getElementById('actsList');
-  const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const render=arr=>{ list.innerHTML=arr.map(x=>{const s=ST[x.s]||ST.open;
-    const pic=x.img?`<div class="ph solid has-img" style="background:center/cover url('${x.img}')"></div>`:'<div class="ph solid">活動相片</div>';
-    return `<a class="act" href="/kids">${pic}<div class="b">
-    <span class="cat" style="color:${CC[x.c]||'var(--ink-2)'}">${esc(x.c)} · ${esc(x.a)}</span><h4>${esc(x.t)}</h4><span class="meta">${esc(x.d)}</span>
-    <span class="st ${s[0]}"><i class="fa-solid ${s[1]}"></i>${s[2]}</span></div></a>`}).join(''); };
-  render(ACTS);
-  /* 正式版：讀取職員後台活動（接受報名／名額緊張／可候補／即將開放） */
-  if(window.KTStore && KTStore.getActivities){
-    Promise.resolve(KTStore.getActivities()).then(all=>{
-      const live=(all||[]).filter(a=>['open','few','wait','soon'].includes(a.status)).slice(0,10)
-        .map(a=>({t:a.title,c:a.cat,a:a.age,d:a.date,s:a.status,img:(a.photo instanceof Blob)?URL.createObjectURL(a.photo):(typeof a.photo==='string'?a.photo:'')}));
-      if(live.length) render(live);
-    }).catch(()=>{});
-  }
-  document.querySelector('.acts-arrow.l').onclick=()=>list.scrollBy({left:-list.clientWidth*.8,behavior:'smooth'});
-  document.querySelector('.acts-arrow.r').onclick=()=>list.scrollBy({left:list.clientWidth*.8,behavior:'smooth'});
-})();
-
 /* ---------- 會訊：讀取職員後台上載內容 ---------- */
 document.querySelectorAll('[data-nl]').forEach(async a=>{
   const w=a.dataset.nl; let n=null;
   if(window.KTStore){ try{ n=await KTStore.getNewsletter(w); }catch(e){} }
   if(n){ const b=a.querySelector('b'), s=a.querySelector('small'); if(b&&n.title) b.textContent=n.title; if(s&&n.period) s.textContent=n.period; }
+  if(n && n.coverUrl){ const c=a.querySelector('.cov'); if(c){ c.classList.add('has-img'); c.style.backgroundImage=`url("${n.coverUrl}")`; } }
   if(n && n.pdfUrl){ a.href=n.pdfUrl; a.target='_blank'; a.rel='noopener'; if(n.pdfName) a.download=n.pdfName; }
   else a.addEventListener('click',e=>{e.preventDefault();alert('會訊 PDF 尚未上載（可於職員後台上載）');});
 });
