@@ -4,166 +4,645 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/static/favicon.png">
-<title>選擇活動｜香港基督教服務處 觀塘樂Teen會</title>
+<title>觀塘樂Teen會｜香港基督教服務處</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
-<link rel="stylesheet" href="/static/kt-shared.css">
 <style>
-.hero{padding:56px 0 24px;text-align:center}
-.hero .eyebrow{font-weight:700;color:var(--ink-3);font-size:15px;letter-spacing:.08em}
-.hero h1{font-size:clamp(34px,5vw,56px);font-weight:900;line-height:1.2;margin:10px 0 12px}
-.hero p{color:var(--ink-2);font-size:18px;margin:0 auto;max-width:34em}
+:root{
+  --teal:#0d9488; --teal-dk:#0f766e; --teal-lt:#ccfbf1;
+  --brand-orange:#e96b0c; --brand-orange-2:#f39a2e; --brand-yellow:#f7de1c; --brand-green:#5cb536;
+  --coral:#ec6c0e; --coral-dk:#b84d05; --coral-lt:#ffe6d2;
+  --sun:#ffc857; --sun-dk:#92400e; --sun-lt:#fef3c7;
+  --purple:#8b7cf6; --purple-dk:#6d28d9; --purple-lt:#ede9fe;
+  --ink:#1f2937; --ink-2:#4b5563; --ink-3:#6b7280;
+  --navy:#1e3a5f;
+  --line:#ece6da; --cream:#fffbf3; --bg:#f7f4ee;
+  --shadow:0 12px 30px -12px rgba(120,72,20,.22);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:'Noto Sans TC',sans-serif;color:var(--ink);background:var(--bg);font-size:16px;line-height:1.6}
+.fh{font-family:'Baloo 2','Noto Sans TC',sans-serif}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+h1,h2,h3,h4{margin:0;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+:focus-visible{outline:3px solid var(--teal);outline-offset:3px;border-radius:6px}
 
-.split{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:40px}
-@media (max-width:860px){.split{grid-template-columns:1fr}}
-.door{position:relative;display:flex;flex-direction:column;border-radius:36px;overflow:hidden;text-decoration:none;color:var(--ink);box-shadow:var(--shadow);transition:transform .25s ease, box-shadow .25s ease;isolation:isolate}
-.door:hover{transform:translateY(-6px);box-shadow:var(--shadow-hi)}
+/* ---------- 頂部彩條 ---------- */
+.rainbow{height:9px;background:linear-gradient(180deg,var(--brand-green) 0 33.3%,var(--brand-yellow) 33.3% 66.6%,var(--brand-orange) 66.6%)}
+
+/* ---------- Header ---------- */
+.hdr{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40}
+.hdr .wrap{display:flex;align-items:center;gap:22px;height:78px}
+.logo{display:flex;align-items:center;gap:10px;flex:none}
+.logo-mark{width:48px;height:48px;border-radius:14px;background:var(--teal);color:#fff;display:grid;place-items:center;font:800 22px 'Baloo 2';position:relative}
+.logo-mark::after{content:"";position:absolute;right:-4px;top:-4px;width:14px;height:14px;border-radius:50%;background:var(--sun);border:3px solid #fff}
+.logo-img{height:56px;width:auto;display:block}
+.logo-org{font-size:12px;color:var(--ink-3);border-left:1px solid var(--line);padding-left:10px;white-space:nowrap;line-height:1.2}
+@media (max-width:1180px){.logo-org{display:none}}
+.ftr-logo{display:inline-block;background:#fff;border-radius:14px;padding:10px 14px;margin-bottom:14px}
+.ftr-logo img{height:64px;width:auto;display:block}
+.ftr-logo{transition:transform .18s ease, box-shadow .18s ease}
+.ftr-logo:hover{transform:translateY(-2px);box-shadow:0 10px 22px -10px rgba(0,0,0,.45)}
+.logo b{display:block;font-size:17px;font-weight:900;line-height:1.15}
+.logo small{display:block;font-size:11.5px;color:var(--ink-3);line-height:1.2}
+.search{flex:1;display:flex;height:46px;border:2px solid var(--coral);border-radius:12px;overflow:hidden;max-width:560px;background:#fff}
+.search input{flex:1;border:0;padding:0 14px;font:500 15px 'Noto Sans TC';min-width:0;outline:0}
+.search select{border:0;border-left:1px solid var(--line);padding:0 10px;font:600 13px 'Noto Sans TC';color:var(--ink-2);background:#fff7ef;cursor:pointer;outline:0}
+.search button{width:56px;border:0;background:var(--coral);color:#fff;font-size:18px;cursor:pointer}
+.search button:hover{background:var(--coral-dk)}
+.quick{display:flex;gap:2px;margin-left:auto}
+.quick a{display:flex;flex-direction:column;align-items:center;gap:3px;width:66px;padding:6px 0;border-radius:10px;font-size:11.5px;font-weight:700;color:var(--ink-2);white-space:nowrap}
+.quick a i{font-size:20px;color:var(--ink);height:24px;display:grid;place-items:center}
+.quick a:hover{background:var(--bg)}
+.quick a:hover i{color:var(--coral)}
+.menu-btn{display:none;border:0;background:var(--bg);width:44px;height:44px;border-radius:12px;font-size:18px;margin-left:auto}
+
+/* ---------- 宣傳條 ---------- */
+.promo{background:var(--coral);color:#fff}
+.promo .wrap{display:flex;align-items:center;justify-content:center;gap:18px;height:54px;font-weight:700}
+.promo .tag{background:#fff;color:var(--coral-dk);font-size:12.5px;padding:3px 10px;border-radius:6px;font-weight:900}
+.promo .big{font:800 26px 'Baloo 2';color:var(--sun);line-height:1}
+.promo .go{background:var(--ink);color:#fff;font-size:13px;padding:6px 14px;border-radius:999px;display:inline-flex;gap:6px;align-items:center}
+.promo .go:hover{background:#000}
+
+/* ---------- 歡迎條 ---------- */
+.welcome{background:#fff;border-bottom:1px solid var(--line)}
+.welcome .wrap{display:flex;align-items:center;gap:16px;height:46px;font-size:14px}
+.welcome .hi b{font-weight:900}
+.welcome .hi span{color:var(--ink-3);margin-left:10px}
+.welcome .r{margin-left:auto;display:flex;gap:14px;align-items:center}
+.welcome .mem{color:var(--coral-dk);font-weight:700;display:flex;gap:6px;align-items:center}
+.welcome .staff{background:var(--ink);color:#fff;font-size:13px;font-weight:700;padding:5px 14px;border-radius:6px;display:flex;gap:6px;align-items:center}
+
+/* ---------- 輪播 ---------- */
+.carousel{position:relative;overflow:hidden;padding:22px 0 10px}
+.track{display:flex;gap:16px;transition:transform .55s cubic-bezier(.3,.7,.2,1);will-change:transform}
+.slide{flex:none;width:var(--sw,1080px);height:380px;border-radius:22px;overflow:hidden;position:relative;opacity:.45;transition:opacity .4s;cursor:pointer;isolation:isolate}
+.slide.on{opacity:1;cursor:default}
+.arrow{position:absolute;top:calc(50% + 6px);transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:0;background:#fff;box-shadow:0 6px 18px -6px rgba(0,0,0,.35);font-size:18px;cursor:pointer;z-index:5;color:var(--ink)}
+.arrow:hover{background:var(--ink);color:#fff}
+.arrow.prev{left:max(12px,calc(50% - var(--sw,1080px)/2 - 24px))}
+.arrow.next{right:max(12px,calc(50% - var(--sw,1080px)/2 - 24px))}
+.dots{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.dots button{width:9px;height:9px;border-radius:99px;border:0;background:#d9d2c4;padding:0;cursor:pointer;transition:width .3s,background .3s}
+.dots button.on{width:28px;background:var(--coral)}
+
+/* 共用 banner 元素 */
+.halftone{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.55) 2px,transparent 2.4px);background-size:16px 16px;z-index:-1}
+.clouds{position:absolute;left:-2%;right:-2%;bottom:-40px;height:110px;z-index:1;
+  background:
+   radial-gradient(circle at 6% 60%,#fff 62px,transparent 63px),
+   radial-gradient(circle at 16% 40%,#fff 74px,transparent 75px),
+   radial-gradient(circle at 28% 70%,#fff 58px,transparent 59px),
+   radial-gradient(circle at 72% 70%,#fff 60px,transparent 61px),
+   radial-gradient(circle at 84% 40%,#fff 78px,transparent 79px),
+   radial-gradient(circle at 95% 60%,#fff 64px,transparent 65px);
+  filter:drop-shadow(0 -3px 0 rgba(30,58,95,.12))}
+.ph{background:repeating-linear-gradient(135deg,rgba(255,255,255,.75) 0 10px,rgba(255,255,255,.5) 10px 20px);border:2px dashed rgba(30,58,95,.35);border-radius:18px;display:grid;place-items:center;text-align:center;color:var(--navy);font:600 12px/1.45 ui-monospace,Menlo,monospace;padding:10px}
+.ph.has-img{background-size:cover!important;background-position:center!important;color:transparent;font-size:0;border:0}
+.ph.solid{background:repeating-linear-gradient(135deg,#f4ecdd 0 10px,#efe5d2 10px 20px);border:0;color:#8a7657}
+
+/* slide 1 — 秋冬活動季（最貼近參考） */
+.s1{background:#ffd84d}
+.s1 .season{position:absolute;top:26px;left:50%;transform:translateX(-50%);font:900 30px 'Noto Sans TC';color:var(--teal-dk);letter-spacing:.06em;display:flex;align-items:center;gap:12px;white-space:nowrap;z-index:2}
+.s1 .season .yr{font-family:'Baloo 2';font-weight:800;font-size:34px}
+.s1 .season::before,.s1 .season::after{content:"";width:34px;height:4px;border-radius:4px;background:var(--teal-dk)}
+.s1 .bubble{position:absolute;left:50%;top:92px;transform:translateX(-50%) rotate(-4deg);background:#fff;border:5px solid var(--navy);border-radius:14px;padding:22px 46px 26px;box-shadow:10px 10px 0 var(--navy);z-index:2;text-align:center}
+.s1 .bubble::after{content:"";position:absolute;left:44px;bottom:-26px;width:34px;height:34px;background:#fff;border-right:5px solid var(--navy);border-bottom:5px solid var(--navy);transform:skewX(30deg) rotate(28deg)}
+.s1 .bubble h2{font-size:54px;font-weight:900;line-height:1.18;color:var(--navy);letter-spacing:.03em}
+.s1 .bubble h2 em{font-style:normal;color:var(--coral)}
+.s1 .badge{position:absolute;right:15%;top:58px;width:136px;height:136px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;text-align:center;font-weight:900;font-size:17px;line-height:1.3;transform:rotate(10deg);box-shadow:0 0 0 6px #fff,0 0 0 9px var(--teal);z-index:3}
+.s1 .badge b{display:block;color:var(--sun);font-size:22px}
+.s1 .mascot{position:absolute;z-index:2;height:auto;filter:drop-shadow(0 6px 0 rgba(30,58,95,.15))}
+.s1 .m-l{left:3%;bottom:40px;width:200px;animation:bob 4s ease-in-out infinite}
+.s1 .m-r{right:2.5%;bottom:34px;width:140px;animation:bob 4s ease-in-out -2s infinite}
+.s1 .m-b{left:6%;top:34px;width:130px;transform:rotate(-6deg);opacity:.95}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.s1 .cta{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:3;background:var(--navy);color:#fff;font-weight:900;padding:10px 26px;border-radius:999px;display:flex;gap:8px;align-items:center;font-size:16px}
+
+/* slide 2 — 童心童玩 */
+.s2{background:var(--coral);color:#fff;display:grid;grid-template-columns:1.05fr 1fr;align-items:center;padding:0 56px;gap:40px}
+.s2 .kick{display:inline-block;background:#fff;color:var(--coral-dk);font-weight:900;font-size:14px;padding:4px 12px;border-radius:6px;margin-bottom:14px}
+.s2 h2{font-size:52px;font-weight:900;line-height:1.15}
+.s2 h2 .fh{display:block;font-size:26px;color:var(--sun);margin-bottom:6px}
+.s2 p{font-size:17px;margin:14px 0 22px;opacity:.95;max-width:26em}
+.btn{display:inline-flex;align-items:center;gap:8px;font-weight:900;font-size:16px;min-height:48px;padding:0 26px;border-radius:999px;border:0;cursor:pointer;white-space:nowrap}
+.btn-w{background:#fff;color:var(--ink)}
+.btn-ink{background:var(--ink);color:#fff}
+.btn-coral{background:var(--coral);color:#fff}
+.btn-teal{background:var(--teal);color:#fff}
+.s2 .pics{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:12px;height:300px}
+.s2 .pics .ph:first-child{grid-row:span 2}
+.s2 .pics .ph{transform:rotate(var(--r,0deg));border-color:rgba(255,255,255,.7);color:#7a2e18}
+
+/* slide 3 — 青嵐紙 */
+.s3{background:var(--teal);color:#fff;display:grid;grid-template-columns:1fr 1.05fr;align-items:center;padding:0 56px;gap:40px}
+.s3 .ph{height:300px;border-color:rgba(255,255,255,.7);color:#0b4d47}
+.s3 .kick{display:inline-block;background:var(--purple);font-weight:900;font-size:14px;padding:4px 12px;border-radius:6px;margin-bottom:14px}
+.s3 h2{font-size:56px;font-weight:900;line-height:1.1}
+.s3 h2 .fh{display:block;font-size:30px;color:var(--sun)}
+.s3 p{font-size:17px;margin:14px 0 22px;opacity:.95;max-width:24em}
+
+/* slide 4 — 會員 */
+.s4{background:var(--purple);color:#fff;display:flex;align-items:center;justify-content:center;gap:56px;padding:0 56px}
+.s4 h2{font-size:50px;font-weight:900;line-height:1.15}
+.s4 p{font-size:17px;margin:12px 0 22px;opacity:.95;max-width:20em}
+.s4 .prices{display:flex;gap:18px}
+.s4 .pc{background:#fff;color:var(--ink);border-radius:20px;padding:22px 26px;width:200px;box-shadow:8px 8px 0 var(--purple-dk);transform:rotate(-3deg)}
+.s4 .pc:nth-child(2){transform:rotate(3deg) translateY(14px);background:var(--sun)}
+.s4 .pc h4{font-size:16px}
+.s4 .pc .n{font:800 60px/1 'Baloo 2';margin:6px 0 2px}
+.s4 .pc small{font-size:13px;color:var(--ink-2)}
+
+/* ---------- 方塊列（參考下方橫排宣傳） ---------- */
+.tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:26px}
+.tile{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 0 var(--line);border:1px solid var(--line);display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s;min-height:190px}
+.tile:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.tile .top{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:16px 10px;gap:2px;position:relative}
+.tile .lbl{font-size:13px;font-weight:900}
+.tile .num{font:800 50px/1 'Baloo 2';letter-spacing:-.01em}
+.tile .num small{font-size:20px;margin-left:2px}
+.tile .sub{font-size:12.5px;font-weight:700}
+.tile .bot{font-size:13px;font-weight:700;padding:9px 12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;color:var(--ink-2)}
+.tile .bot i{font-size:11px}
+.t-coral .top{background:var(--coral-lt);color:var(--coral-dk)}
+.t-teal .top{background:var(--teal-lt);color:var(--teal-dk)}
+.t-sun .top{background:var(--sun);color:var(--ink)}
+.t-purple .top{background:var(--purple-lt);color:var(--purple-dk)}
+.t-ink .top{background:var(--ink);color:#fff}
+.t-ink .top .num{color:var(--sun)}
+.t-white .top{background:#fff;color:var(--ink)}
+.tile .ribbon{position:absolute;top:10px;left:-4px;background:var(--coral);color:#fff;font-size:11px;font-weight:900;padding:2px 10px 2px 12px;border-radius:0 6px 6px 0}
+
+/* ---------- Section 共用 ---------- */
+.sec{margin-top:52px}
+.sec-h{display:flex;align-items:flex-end;gap:14px;margin-bottom:18px;border-bottom:3px solid var(--ink);padding-bottom:10px}
+.sec-h h2{font-size:26px;font-weight:900;display:flex;align-items:center;gap:10px}
+.sec-h h2 .n{font:800 15px 'Baloo 2';background:var(--coral);color:#fff;width:30px;height:30px;border-radius:8px;display:grid;place-items:center}
+.sec-h p{color:var(--ink-3);font-size:14px;padding-bottom:3px}
+.sec-h .more{margin-left:auto;font-size:14px;font-weight:700;display:flex;gap:6px;align-items:center;padding-bottom:3px}
+.sec-h .more:hover{color:var(--coral-dk)}
+
+/* ---------- 分流 ---------- */
+.split{display:grid;grid-template-columns:1fr 1fr 300px;gap:18px}
+.door{border-radius:22px;overflow:hidden;display:flex;flex-direction:column;border:3px solid transparent;transition:transform .2s,border-color .2s,box-shadow .2s;position:relative}
+.door:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
 .door.kids{background:#ffe9b8}
 .door.youth{background:#c9f0ea}
-.door .art{aspect-ratio:16/9;margin:20px 20px 0;border-radius:24px}
-.door .body{padding:26px 32px 32px;display:flex;flex-direction:column;gap:14px;flex:1}
-.door .tags{display:flex;gap:8px;flex-wrap:wrap}
-.door h2{font-size:clamp(30px,3.4vw,40px);font-weight:900;line-height:1.15}
-.door h2 small{display:block;font-size:17px;font-weight:700;color:var(--ink-2);margin-top:6px;font-family:'Noto Sans TC',sans-serif}
-.door ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;color:var(--ink-2);font-size:16px}
-.door li{display:flex;gap:10px}
-.door li i{margin-top:6px;font-size:13px;width:14px}
-.door.kids li i{color:var(--coral-dk)}
-.door.youth li i{color:var(--teal-dk)}
-.door .go{margin-top:auto;padding-top:8px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.door .go .btn{pointer-events:none}
-.door .news{font-size:14px;color:var(--ink-2)}
-.door .news b{color:var(--ink)}
-.door.hl{outline:4px solid var(--ink);outline-offset:4px}
+.door.hl{border-color:var(--ink)}
+.door.hl::before{content:"建議你揀呢個";position:absolute;top:14px;right:14px;background:var(--ink);color:#fff;font-size:12px;font-weight:900;padding:4px 10px;border-radius:99px;z-index:2}
+.door .art{height:170px;margin:14px 14px 0}
+.door .body{padding:18px 22px 22px;display:flex;flex-direction:column;gap:10px;flex:1}
+.door .age{display:flex;gap:6px}
+.pill{font-size:12.5px;font-weight:900;padding:3px 10px;border-radius:99px;background:#fff}
+.door h3{font-size:30px;font-weight:900;line-height:1.15}
+.door h3 small{display:block;font-size:14px;color:var(--ink-2);font-weight:700;margin-top:2px}
+.door ul{margin:0;padding:0;list-style:none;display:grid;gap:2px;color:var(--ink-2);font-size:14.5px}
+.door li::before{content:"●";font-size:9px;margin-right:8px;vertical-align:2px}
+.door.kids li::before{color:var(--coral)}
+.door.youth li::before{color:var(--teal)}
+.door .go{margin-top:auto;padding-top:8px}
+.door .go .btn{width:100%;justify-content:space-between}
 
-.helper{margin:40px auto 0;max-width:860px;background:#fff;border-radius:var(--r-lg);padding:24px 28px;box-shadow:var(--shadow);display:grid;grid-template-columns:auto 1fr;gap:12px 24px;align-items:center}
-.helper h3{font-size:18px}
-.helper .chips{display:flex;gap:10px;flex-wrap:wrap}
-.chip{border:2px solid var(--line);background:#fff;border-radius:999px;min-height:44px;padding:0 18px;font:600 15px 'Noto Sans TC',sans-serif;cursor:pointer;color:var(--ink)}
+.helper{background:#fff;border-radius:22px;border:1px solid var(--line);padding:22px;display:flex;flex-direction:column;gap:12px}
+.helper h3{font-size:19px;font-weight:900}
+.helper .q{font-size:13.5px;color:var(--ink-3)}
+.chip{display:flex;align-items:center;gap:10px;border:2px solid var(--line);background:#fff;border-radius:14px;min-height:48px;padding:0 14px;font:700 15px 'Noto Sans TC';cursor:pointer;color:var(--ink);text-align:left;width:100%}
+.chip i{width:22px;color:var(--ink-3)}
 .chip:hover{border-color:var(--ink)}
 .chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
-.helper .ans{grid-column:1/-1;font-size:15px;color:var(--ink-2);margin:0}
-.helper .ans:empty{display:none}
-.helper .ans a{font-weight:700}
-@media (max-width:700px){.helper{grid-template-columns:1fr}}
+.chip[aria-pressed="true"] i{color:var(--sun)}
+.ans{font-size:14px;color:var(--ink-2);background:var(--bg);border-radius:12px;padding:10px 12px}
+.ans:empty{display:none}
+.ans a{font-weight:900;text-decoration:underline}
+.remember{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink-2);margin-top:auto;padding-top:10px;border-top:1px dashed var(--line);cursor:pointer}
+.remember input{width:18px;height:18px;accent-color:var(--ink)}
 
-.member{margin-top:56px;display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:20px;align-items:stretch}
-.member .intro h3{font-size:24px;font-weight:900;margin-bottom:8px}
-.member .intro p{margin:0 0 16px;color:var(--ink-2);font-size:16px}
-.plan{background:#fff;border-radius:var(--r-lg);padding:24px;border:2px solid var(--line)}
-.plan .price{font-size:40px;font-weight:800;line-height:1}
-.plan .price span{font-size:15px;color:var(--ink-3);font-weight:600;font-family:'Noto Sans TC'}
-.plan h4{margin:0 0 10px;font-size:17px}
-.plan p{margin:10px 0 0;font-size:14px;color:var(--ink-2)}
-@media (max-width:860px){.member{grid-template-columns:1fr}}
-.remember{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:22px;font-size:15px;color:var(--ink-2)}
-.remember input{width:20px;height:20px;accent-color:var(--ink)}
+/* ---------- 精選活動 ---------- */
+.acts-wrap{position:relative}
+.acts{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 4*14px)/5);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px}
+.acts::-webkit-scrollbar{display:none}
+.act{scroll-snap-align:start;background:#fff;border-radius:14px;border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+.act:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.act .ph{aspect-ratio:4/3;border-radius:0}
+.act .b{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.act .cat{font-size:12px;font-weight:900}
+.act h4{font-size:15.5px;line-height:1.35}
+.act .meta{font-size:12.5px;color:var(--ink-3)}
+.st{margin-top:auto;align-self:flex-start;display:inline-flex;gap:5px;align-items:center;font-size:12.5px;font-weight:900;padding:2px 9px;border-radius:7px;border:2px solid currentColor}
+.st-open{color:#0f766e}.st-few{color:#a16207}.st-wait{color:#c2410c}.st-soon{color:var(--purple-dk)}
+.acts-arrow{position:absolute;top:38%;width:40px;height:40px;border-radius:50%;border:0;background:#fff;box-shadow:0 6px 16px -6px rgba(0,0,0,.35);cursor:pointer;z-index:2}
+.acts-arrow:hover{background:var(--ink);color:#fff}
+.acts-arrow.l{left:-18px}.acts-arrow.r{right:-18px}
+
+/* ---------- 吉祥物 ---------- */
+.friends{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.fr{border-radius:22px;padding:22px;display:flex;gap:18px;align-items:center;transition:transform .2s}
+.fr:hover{transform:translateY(-4px)}
+.fr:hover img{transform:rotate(-5deg) scale(1.05)}
+.fr img{width:120px;height:110px;object-fit:contain;flex:none;transition:transform .25s}
+.fr h3{font-size:22px;font-weight:900;margin-bottom:4px}
+.fr p{font-size:14px;color:var(--ink-2)}
+.fr b{color:var(--ink)}
+.f-teal{background:var(--teal-lt)}.f-purple{background:var(--purple-lt)}.f-coral{background:var(--coral-lt)}
+@media (max-width:1100px){.friends{grid-template-columns:1fr}}
+
+/* ---------- 會員＋會訊 ---------- */
+.duo{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}
+.box{background:#fff;border:1px solid var(--line);border-radius:22px;padding:24px}
+.member{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:16px;align-items:stretch}
+.member h3{font-size:22px;font-weight:900;margin-bottom:6px}
+.member p{font-size:14.5px;color:var(--ink-2);margin-bottom:14px}
+.plan{border:2px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column}
+.plan h4{font-size:15px}
+.plan .n{font:800 44px/1 'Baloo 2';margin:8px 0 4px}
+.plan .n span{font:600 13px 'Noto Sans TC';color:var(--ink-3)}
+.plan small{font-size:12.5px;color:var(--ink-2)}
+.plan.fam{background:var(--sun-lt);border-color:var(--sun)}
+.nl{display:grid;gap:12px}
+.nl h3{font-size:22px;font-weight:900}
+.nl a{display:flex;gap:14px;align-items:center;padding:10px;border-radius:14px;border:1px solid var(--line)}
+.nl a:hover{border-color:var(--ink)}
+.nl .cov{width:58px;height:76px;flex:none;border-radius:8px}
+.nl b{display:block;font-size:15px}
+.nl small{color:var(--ink-3);font-size:12.5px}
+.nl .dl{margin-left:auto;color:var(--coral-dk);font-size:18px}
+
+/* ---------- Footer ---------- */
+.ftr{background:var(--ink);color:#d1d5db;padding:48px 0 28px;margin-top:64px;font-size:14.5px}
+.ftr .grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:40px}
+.ftr h4{color:#fff;font-size:15px;margin-bottom:10px}
+.ftr ul{list-style:none;margin:0;padding:0}
+.ftr li{padding:3px 0;display:flex;gap:10px}
+.ftr li i{width:16px;color:var(--sun);margin-top:5px}
+.ftr .hours{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0}
+.ftr .hours dt{color:#fff;font-weight:700}.ftr .hours dd{margin:0}
+.ftr .copy{border-top:1px solid #374151;margin-top:36px;padding-top:18px;font-size:12.5px;color:#9ca3af;display:flex;justify-content:space-between}
+.ftr .logo b{color:#fff}.ftr .logo small{color:#9ca3af}
+.ftr .logo{margin-bottom:14px}
+
+/* ---------- 響應式 ---------- */
+@media (max-width:1100px){
+  .quick a:nth-child(n+5){display:none}
+  .tiles{grid-template-columns:repeat(3,1fr)}
+  .split{grid-template-columns:1fr 1fr}.helper{grid-column:1/-1}
+  .acts{grid-auto-columns:calc((100% - 2*14px)/3)}
+  .duo{grid-template-columns:1fr}
+}
+@media (max-width:820px){
+  .logo-img{height:44px}
+  .hdr .wrap{height:auto;flex-wrap:wrap;padding-top:10px;padding-bottom:10px;gap:10px}
+  .search{order:3;flex-basis:100%;max-width:none}
+  .quick{display:none}.menu-btn{display:block}
+  .promo .wrap{height:auto;padding-top:8px;padding-bottom:8px;flex-wrap:wrap;gap:8px 12px;font-size:14px}
+  .welcome .hi span{display:none}
+  .slide{height:420px}
+  .s1 .bubble h2{font-size:28px}.s1 .bubble{padding:14px 20px 16px;top:110px;white-space:nowrap;box-shadow:6px 6px 0 var(--navy);border-width:4px}
+  .s1 .bubble::after{left:30px;bottom:-20px;width:24px;height:24px}
+  .s1 .season{font-size:16px;top:22px;white-space:normal;width:calc(100% - 40px);justify-content:center;flex-wrap:wrap;gap:4px 6px;text-align:center}
+  .s1 .season .yr{font-size:20px}
+  .s1 .season::before,.s1 .season::after{display:none}
+  .s1 .badge{width:64px;height:64px;font-size:9px;line-height:1.2;right:10px;top:auto;bottom:22px;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--teal)}.s1 .badge b{font-size:11px}
+  .s1 .cta{bottom:28px;font-size:15px;padding:9px 20px}
+  .s1 .m-b{display:none}
+  .s1 .m-l{width:74px;left:8px;bottom:16px}
+  .s1 .m-r{display:none}
+  .s2,.s3{grid-template-columns:1fr;padding:30px 26px;align-content:center}
+  .s2 .pics,.s3 .ph{display:none}
+  .s2 h2,.s3 h2,.s4 h2{font-size:36px}
+  .s4{flex-direction:column;gap:20px;padding:26px}.s4 .pc{width:150px;padding:14px 16px}.s4 .pc .n{font-size:40px}
+  .tiles{grid-template-columns:repeat(2,1fr)}
+  .split{grid-template-columns:1fr}
+  .acts{grid-auto-columns:70%}
+  .acts-arrow{display:none}
+  .member{grid-template-columns:1fr 1fr}.member>div:first-child{grid-column:1/-1}
+  .ftr .grid{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body data-page="entry">
-<div id="hdr"></div>
 
-<main class="wrap" data-screen-label="01 會員分流入口">
-  <section class="hero">
-    <div class="eyebrow">觀塘樂Teen會 · 6 至 24 歲兒童、青少年及家長</div>
-    <h1>你想參加邊類活動？</h1>
-    <p>我們為不同年齡的會員分開整理活動資訊。揀一個入口，就可以直接睇到啱你嘅活動同報名方法。</p>
-  </section>
+<div class="rainbow"></div>
 
-  <div class="split">
-    <a class="door kids" id="door-kids" href="/kids">
-      <div class="art ph" data-cms-img="img.doorKids">分流卡插畫<br>（小朋友與家長 · 可用插畫）</div>
-      <div class="body">
-        <div class="tags"><span class="badge b-coral"><i class="fa-solid fa-child-reaching"></i> 6–12 歲</span><span class="badge b-sun"><i class="fa-solid fa-people-roof"></i> 家長 · 親子</span></div>
-        <h2 class="fh">童心童玩<small>兒童及家庭活動</small></h2>
-        <ul>
-          <li><i class="fa-solid fa-circle"></i>兒童興趣班、功課輔導、小組</li>
-          <li><i class="fa-solid fa-circle"></i>親子活動、家長講座及工作坊</li>
-          <li><i class="fa-solid fa-circle"></i>假期及節日活動</li>
-        </ul>
-        <div class="go">
-          <span class="news">會訊：<b data-nl-title="kids">《童心童玩》</b></span>
-          <span class="btn btn-coral">進入兒童及家庭活動 <i class="fa-solid fa-arrow-right"></i></span>
-        </div>
-      </div>
-    </a>
+<header class="hdr"><div class="wrap">
+  <a class="logo" href="/" aria-label="觀塘樂Teen會 首頁">
+    <img class="logo-img" src="/static/assets/logo.png" alt="樂Teen會@觀塘">
+    <small class="logo-org">香港基督教服務處</small>
+  </a>
+  <form class="search" id="search" role="search">
+    <input id="q" type="search" placeholder="搜尋活動，例如：功課輔導、親子、義工" aria-label="搜尋活動">
+    <select id="qw" aria-label="搜尋範圍"><option value="kids">兒童及家庭</option><option value="youth">青年</option></select>
+    <button aria-label="搜尋"><i class="fa-solid fa-magnifying-glass"></i></button>
+  </form>
+  <nav class="quick" aria-label="捷徑">
+    <a href="/kids"><i class="fa-solid fa-child-reaching"></i>童心童玩</a>
+    <a href="https://14e1204a-5a66-48ec-bbde-62ea8383b260.vip.gensparksite.com/" target="_blank" rel="noopener"><i class="fa-solid fa-person-running"></i>青嵐紙</a>
+    <a href="#member"><i class="fa-regular fa-id-card"></i>會員制度</a>
+    <a href="#newsletter"><i class="fa-regular fa-newspaper"></i>會訊</a>
+    <a href="/kids#map"><i class="fa-solid fa-location-dot"></i>中心位置</a>
+    <a href="tel:23426156"><i class="fa-solid fa-phone"></i>聯絡我們</a>
+  </nav>
+  <button class="menu-btn" aria-label="開啟選單"><i class="fa-solid fa-bars"></i></button>
+</div></header>
 
-    <a class="door youth" id="door-youth" href="https://14e1204a-5a66-48ec-bbde-62ea8383b260.vip.gensparksite.com/" target="_blank" rel="noopener">
-      <div class="art ph cool" data-cms-img="img.doorYouth">分流卡插畫<br>（青少年 · 可用插畫）</div>
-      <div class="body">
-        <div class="tags"><span class="badge b-teal"><i class="fa-solid fa-person-running"></i> 13–24 歲</span><span class="badge b-purple"><i class="fa-solid fa-bolt"></i> 青年發辦</span></div>
-        <h2 class="fh">青嵐紙 YouTHINK<small>青年活動</small></h2>
-        <ul>
-          <li><i class="fa-solid fa-circle"></i>興趣發展、生涯規劃</li>
-          <li><i class="fa-solid fa-circle"></i>義工服務、領袖訓練</li>
-          <li><i class="fa-solid fa-circle"></i>心靈健康、自我關懷</li>
-        </ul>
-        <div class="go">
-          <span class="news">會訊：<b data-nl-title="youth">《青嵐紙》YouTHINK</b></span>
-          <span class="btn btn-teal">進入青年活動 <i class="fa-solid fa-arrow-right"></i></span>
-        </div>
-      </div>
-    </a>
+<div class="promo"><div class="wrap">
+  <span class="tag">新一期</span>
+  <span><span id="promoPeriod">2026年10月至2027年1月</span> 活動</span>
+  <span class="big fh">現正接受報名</span>
+  <span>會員以優惠價參加</span>
+  <a class="go" href="#acts">睇精選活動 <i class="fa-solid fa-chevron-right"></i></a>
+</div></div>
+
+<div class="welcome"><div class="wrap">
+  <p class="hi"><b>歡迎嚟到觀塘樂Teen會</b><span>為 6 至 24 歲兒童、青少年及家長而設嘅社區中心</span></p>
+  <div class="r">
+    <a class="mem" href="#member"><i class="fa-regular fa-user"></i>成為會員（$29起）</a>
   </div>
+</div></div>
 
-  <label class="remember"><input type="checkbox" id="remember"> 記住我的選擇，下次直接進入</label>
-
-  <section class="helper" aria-labelledby="helper-h">
-    <h3 id="helper-h">唔肯定揀邊個？</h3>
-    <div class="chips" role="group" aria-label="選擇參加者">
-      <button class="chip" data-to="kids" aria-pressed="false">我係小學生</button>
-      <button class="chip" data-to="kids" aria-pressed="false">我係家長</button>
-      <button class="chip" data-to="youth" aria-pressed="false">我係中學生</button>
-      <button class="chip" data-to="youth" aria-pressed="false">我已畢業／工作</button>
+<main>
+  <!-- 輪播 -->
+  <section class="carousel" aria-roledescription="carousel" aria-label="重點資訊" data-screen-label="01 輪播">
+    <div class="track" id="track">
+      <article class="slide s1" aria-label="秋冬活動季">
+        <div class="halftone"></div>
+        <div class="season">觀塘樂Teen會 <span class="yr">2026</span> 秋冬活動季</div>
+        <div class="bubble"><h2>今個秋冬、<br><em>一齊</em>玩啲乜好？</h2></div>
+        <div class="badge"><div><b>新會訊</b>已經<br>出版喇！</div></div>
+        <img class="m-l mascot" src="/static/mascots/mascot-mountain.png" alt="吉祥物山山">
+        <img class="m-r mascot" src="/static/mascots/mascot-stone.png" alt="吉祥物石石">
+        <img class="m-b mascot" src="/static/mascots/mascot-bridge.png" alt="吉祥物橋橋">
+        <div class="clouds"></div>
+        <a class="cta" href="#split">揀啱你嘅活動 <i class="fa-solid fa-arrow-right"></i></a>
+      </article>
+      <article class="slide s2" aria-label="童心童玩">
+        <div class="halftone" style="opacity:.25"></div>
+        <div>
+          <span class="kick">兒童及家庭 · 6–12 歲</span>
+          <h2><span class="fh">童心童玩</span>小朋友同家長，<br>一齊嚟玩！</h2>
+          <p>興趣班、功課輔導、親子活動同家長講座，全部集中喺一頁。</p>
+          <a class="btn btn-w" href="/kids">進入童心童玩 <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+        <div class="pics">
+          <div class="ph" style="--r:-2deg">活動相片<br>（親子）</div>
+          <div class="ph" style="--r:2deg">活動相片</div>
+          <div class="ph" style="--r:-1deg">活動相片</div>
+        </div>
+      </article>
+      <article class="slide s3" aria-label="青嵐紙 YouTHINK">
+        <div class="halftone" style="opacity:.2"></div>
+        <div class="ph">活動相片<br>（青少年）</div>
+        <div>
+          <span class="kick">青年 · 13–24 歲</span>
+          <h2><span class="fh">YouTHINK</span>青嵐紙</h2>
+          <p>興趣發展、生涯規劃、義工服務、領袖訓練，由你話事。</p>
+          <a class="btn btn-ink" href="https://14e1204a-5a66-48ec-bbde-62ea8383b260.vip.gensparksite.com/" target="_blank" rel="noopener">進入青年活動 <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+        </div>
+      </article>
+      <article class="slide s4" aria-label="會員招募">
+        <div class="halftone" style="opacity:.2"></div>
+        <div>
+          <h2>一年 $29<br>成為會員</h2>
+          <p>以優惠價參加活動，另享指定商戶優惠。經濟有困難可申請豁免年費。</p>
+          <a class="btn btn-w" href="#member">了解會員制度 <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+        <div class="prices">
+          <div class="pc"><h4>個人會員</h4><div class="n">$29</div><small>6 至 24 歲 · 每年</small></div>
+          <div class="pc"><h4>家庭會員</h4><div class="n">$60</div><small>直系親屬 · 每年</small></div>
+        </div>
+      </article>
     </div>
-    <p class="ans" id="ans" aria-live="polite"></p>
+    <button class="arrow prev" id="prev" aria-label="上一張"><i class="fa-solid fa-chevron-left"></i></button>
+    <button class="arrow next" id="next" aria-label="下一張"><i class="fa-solid fa-chevron-right"></i></button>
+    <div class="dots" id="dots"></div>
   </section>
 
-  <section class="member" aria-labelledby="mem-h">
-    <div class="intro">
-      <h3 id="mem-h">未係會員？</h3>
-      <p>會員可以優惠價參加活動，並享指定商戶優惠。帶備身份證明文件及會費，親身到中心辦理。經濟有困難可申請豁免年費。</p>
-      <a class="btn btn-ink" href="https://14e1204a-5a66-48ec-bbde-62ea8383b260.vip.gensparksite.com/about.html#membership" target="_blank" rel="noopener"><i class="fa-solid fa-id-card"></i> 了解會員制度</a>
+  <div class="wrap">
+    <!-- 方塊列 -->
+    <div class="tiles" data-screen-label="02 快速入口">
+      <a class="tile t-coral" href="/kids"><div class="top"><span class="ribbon">兒童及家庭</span><span class="lbl">童心童玩</span><span class="num">6–12<small>歲</small></span><span class="sub">興趣班 · 親子 · 功輔</span></div><div class="bot">睇活動 <i class="fa-solid fa-chevron-right"></i></div></a>
+      <a class="tile t-teal" href="https://14e1204a-5a66-48ec-bbde-62ea8383b260.vip.gensparksite.com/" target="_blank" rel="noopener"><div class="top"><span class="ribbon" style="background:var(--teal)">青年</span><span class="lbl">青嵐紙 YouTHINK</span><span class="num">13–24<small>歲</small></span><span class="sub">義工 · 領袖 · 生涯</span></div><div class="bot">睇活動 <i class="fa-solid fa-arrow-up-right-from-square"></i></div></a>
+      <a class="tile t-sun" href="#member"><div class="top"><span class="lbl">個人會員</span><span class="num">$29</span><span class="sub">每人每年</span></div><div class="bot">點樣入會 <i class="fa-solid fa-chevron-right"></i></div></a>
+      <a class="tile t-purple" href="#member"><div class="top"><span class="lbl">家庭會員</span><span class="num">$60</span><span class="sub">每家庭每年</span></div><div class="bot">點樣入會 <i class="fa-solid fa-chevron-right"></i></div></a>
+      <a class="tile t-ink" href="#newsletter"><div class="top"><span class="lbl">最新會訊</span><span class="num" style="font-size:40px">10月–1月</span><span class="sub">2026–2027 號</span></div><div class="bot" style="color:var(--ink-2)">下載 PDF <i class="fa-solid fa-download"></i></div></a>
+      <a class="tile t-white" href="tel:23426156"><div class="top"><span class="lbl">有疑問？打嚟問</span><span class="num" style="font-size:36px">2342<br>6156</span><span class="sub">安達邨孝達樓地下</span></div><div class="bot">致電中心 <i class="fa-solid fa-phone"></i></div></a>
     </div>
-    <div class="plan">
-      <h4>個人會員</h4>
-      <div class="price fh">$29 <span>／每人每年</span></div>
-      <p>6 至 24 歲</p>
-    </div>
-    <div class="plan">
-      <h4>家庭會員</h4>
-      <div class="price fh">$60 <span>／每家庭每年</span></div>
-      <p>6 歲或以上直系親屬；其中一人須符合個人會員資格</p>
-    </div>
-  </section>
+
+    <!-- 分流 -->
+    <section class="sec" id="split" data-screen-label="03 選擇活動">
+      <div class="sec-h"><h2><span class="n">01</span>你想參加邊類活動？</h2><p>揀一個入口，直接睇啱你嘅活動同報名方法</p></div>
+      <div class="split">
+        <a class="door kids" id="door-kids" href="/kids">
+          <div class="art ph solid" data-cms-img="img.doorKids">分流卡插畫（小朋友與家長）</div>
+          <div class="body">
+            <div class="age"><span class="pill" style="color:var(--coral-dk)">6–12 歲</span><span class="pill" style="color:var(--sun-dk)">家長 · 親子</span></div>
+            <h3>童心童玩<small>兒童及家庭活動</small></h3>
+            <ul><li>兒童興趣班、功課輔導、小組</li><li>親子活動、家長講座及工作坊</li><li>假期及節日活動</li></ul>
+            <div class="go"><span class="btn btn-coral">進入兒童及家庭活動 <i class="fa-solid fa-arrow-right"></i></span></div>
+          </div>
+        </a>
+        <a class="door youth" id="door-youth" href="https://14e1204a-5a66-48ec-bbde-62ea8383b260.vip.gensparksite.com/" target="_blank" rel="noopener">
+          <div class="art ph solid" data-cms-img="img.doorYouth" style="background:repeating-linear-gradient(135deg,#e3f3f0 0 10px,#d6ece8 10px 20px);color:#3c7069">分流卡插畫（青少年）</div>
+          <div class="body">
+            <div class="age"><span class="pill" style="color:var(--teal-dk)">13–24 歲</span><span class="pill" style="color:var(--purple-dk)">青年發辦</span></div>
+            <h3>青嵐紙 YouTHINK<small>青年活動</small></h3>
+            <ul><li>興趣發展、生涯規劃</li><li>義工服務、領袖訓練</li><li>心靈健康、自我關懷</li></ul>
+            <div class="go"><span class="btn btn-teal">進入青年活動 <i class="fa-solid fa-arrow-up-right-from-square"></i></span></div>
+          </div>
+        </a>
+        <aside class="helper" aria-labelledby="helper-h">
+          <h3 id="helper-h">唔肯定揀邊個？</h3>
+          <p class="q">話我知你係邊位，我哋幫你揀：</p>
+          <button class="chip" data-to="kids" aria-pressed="false"><i class="fa-solid fa-child"></i>我係小學生</button>
+          <button class="chip" data-to="kids" aria-pressed="false"><i class="fa-solid fa-people-roof"></i>我係家長</button>
+          <button class="chip" data-to="youth" aria-pressed="false"><i class="fa-solid fa-user-graduate"></i>我係中學生</button>
+          <button class="chip" data-to="youth" aria-pressed="false"><i class="fa-solid fa-briefcase"></i>我已畢業／工作</button>
+          <p class="ans" id="ans" aria-live="polite"></p>
+          <label class="remember"><input type="checkbox" id="remember"> 記住我的選擇，下次直接進入</label>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 精選活動 -->
+    <section class="sec" id="acts" data-screen-label="04 精選活動">
+      <div class="sec-h"><h2><span class="n">02</span>精選活動</h2><p>童心童玩 · 接受報名中</p><a class="more" href="/kids">全部活動 <i class="fa-solid fa-chevron-right"></i></a></div>
+      <div class="acts-wrap">
+        <button class="acts-arrow l" aria-label="向左"><i class="fa-solid fa-chevron-left"></i></button>
+        <div class="acts" id="actsList"></div>
+        <button class="acts-arrow r" aria-label="向右"><i class="fa-solid fa-chevron-right"></i></button>
+      </div>
+    </section>
+
+    <!-- 吉祥物 -->
+    <section class="sec" id="friends" data-screen-label="05 社區小夥伴">
+      <div class="sec-h"><h2><span class="n">03</span>認識我哋嘅社區小夥伴</h2><p>三位吉祥物都係從觀塘社區地標中誕生</p></div>
+      <div class="friends">
+        <div class="fr f-teal"><img src="/static/mascots/mascot-mountain.png" alt=""><div><h3>山山</h3><p>靈感來自<b>大上托山頂</b>同花崗岩嘅顏色，穩重又親切，代表社區嘅靠山。</p></div></div>
+        <div class="fr f-purple"><img src="/static/mascots/mascot-bridge.png" alt=""><div><h3>橋橋</h3><p>參考<b>安達邨與安泰邨</b>之間落山嘅天橋，雙胞胎造型代表連繫社區、彼此守望。</p></div></div>
+        <div class="fr f-coral"><img src="/static/mascots/mascot-stone.png" alt=""><div><h3>石石</h3><p>參考社區入口嘅<b>石獅子</b>，圓渾憨厚，守護每一位嚟中心玩耍嘅小朋友。</p></div></div>
+      </div>
+    </section>
+
+    <!-- 會員＋會訊 -->
+    <section class="sec" data-screen-label="06 會員及會訊">
+      <div class="duo">
+        <div class="box member" id="member">
+          <div>
+            <h3>未係會員？</h3>
+            <p>會員可以優惠價參加活動，並享指定商戶優惠。帶備身份證明文件及會費，親身到中心辦理。經濟有困難可申請豁免年費。</p>
+            <a class="btn btn-ink" href="https://14e1204a-5a66-48ec-bbde-62ea8383b260.vip.gensparksite.com/about.html#membership" target="_blank" rel="noopener"><i class="fa-regular fa-id-card"></i> 了解會員制度</a>
+          </div>
+          <div class="plan"><h4>個人會員</h4><div class="n">$29 <span>／年</span></div><small>6 至 24 歲</small></div>
+          <div class="plan fam"><h4>家庭會員</h4><div class="n">$60 <span>／年</span></div><small>6 歲或以上直系親屬；其中一人須符合個人會員資格</small></div>
+        </div>
+        <div class="box nl" id="newsletter">
+          <h3>會訊下載</h3>
+          <a href="#" data-nl="kids"><div class="cov ph solid" style="font-size:9px">封面</div><div><b>《童心童玩》</b><small>2026年10月至2027年1月號</small></div><i class="fa-solid fa-file-pdf dl"></i></a>
+          <a href="#" data-nl="youth"><div class="cov ph solid" style="font-size:9px;background:repeating-linear-gradient(135deg,#e3f3f0 0 10px,#d6ece8 10px 20px)">封面</div><div><b>《青嵐紙》YouTHINK</b><small>2026年10月至2027年1月號</small></div><i class="fa-solid fa-file-pdf dl"></i></a>
+        </div>
+      </div>
+    </section>
+  </div>
 </main>
 
-<div id="ftr"></div>
+<footer class="ftr"><div class="wrap">
+  <div class="grid">
+    <div>
+      <a class="ftr-logo" href="/admin" aria-label="職員登入" title="職員登入"><img src="/static/assets/logo.png" alt="樂Teen會@觀塘"></a>
+      <ul>
+        <li><i class="fa-solid fa-location-dot"></i>九龍觀塘安達邨孝達樓地下</li>
+        <li><i class="fa-solid fa-phone"></i><a href="tel:23426156">2342 6156</a></li>
+        <li><i class="fa-solid fa-fax"></i>2790 8955（傳真）</li>
+        <li><i class="fa-solid fa-envelope"></i><a href="mailto:kthtc@hkcs.org">kthtc@hkcs.org</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>開放時間</h4>
+      <dl class="hours">
+        <dt>一</dt><dd>2–6pm</dd>
+        <dt>二、五</dt><dd>9am–1pm · 2–6pm · 7–10pm</dd>
+        <dt>三、四</dt><dd>2–6pm · 7–10pm</dd>
+        <dt>六</dt><dd>10am–1pm · 2–6pm</dd>
+        <dt>日及公眾假期</dt><dd>休息</dd>
+      </dl>
+    </div>
+    <div>
+      <h4>活動入口</h4>
+      <ul>
+        <li><i class="fa-solid fa-child-reaching"></i><a href="/kids">童心童玩 · 兒童及家庭</a></li>
+        <li><i class="fa-solid fa-person-running"></i><a href="https://14e1204a-5a66-48ec-bbde-62ea8383b260.vip.gensparksite.com/" target="_blank" rel="noopener">青嵐紙 · 青年活動</a></li>
+        <li><i class="fa-regular fa-id-card"></i><a href="#member">會員制度</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="copy"><span>© 香港基督教服務處 觀塘樂Teen會</span></div>
+</div></footer>
+
 <script src="/static/kt-store.js"></script>
-<script src="/static/kt-shared.js"></script>
-<script>['kids','youth'].forEach(async w=>{const n=await KTStore.getNewsletter(w);document.querySelectorAll('[data-nl-title="'+w+'"]').forEach(e=>e.textContent=n.title);});</script>
+<script src="/static/kids-data.js"></script>
 <script>
+const YOUTH_URL='https://14e1204a-5a66-48ec-bbde-62ea8383b260.vip.gensparksite.com/';
+
+/* ---------- 輪播 ---------- */
 (function(){
-  const KEY='kt-entry-choice';
-  const saved = localStorage.getItem(KEY);
-  const remember = document.getElementById('remember');
-  if (saved){ remember.checked = true; document.getElementById('door-'+saved)?.classList.add('hl'); }
-  remember.addEventListener('change',()=>{ if(!remember.checked) localStorage.removeItem(KEY); });
+  const track=document.getElementById('track'), slides=[...track.children], dots=document.getElementById('dots');
+  const car=track.parentElement; const GAP=16; let i=+(localStorage.getItem('kt-home-slide')||0)%slides.length, timer;
+  slides.forEach((s,k)=>{const b=document.createElement('button');b.setAttribute('aria-label','第'+(k+1)+'張');b.onclick=()=>go(k);dots.appendChild(b);
+    s.addEventListener('click',e=>{if(k!==i){e.preventDefault();go(k);}});});
+  function layout(){
+    const vw=car.clientWidth, sw=Math.min(1080,vw-40);
+    car.style.setProperty('--sw',sw+'px');
+    track.style.transform=`translateX(${(vw-sw)/2 - i*(sw+GAP)}px)`;
+  }
+  function go(k){ i=(k+slides.length)%slides.length; localStorage.setItem('kt-home-slide',i);
+    slides.forEach((s,n)=>{s.classList.toggle('on',n===i);s.setAttribute('aria-hidden',n!==i);});
+    [...dots.children].forEach((d,n)=>d.classList.toggle('on',n===i)); layout(); restart(); }
+  function restart(){ clearInterval(timer); timer=setInterval(()=>go(i+1),6000); }
+  document.getElementById('prev').onclick=()=>go(i-1);
+  document.getElementById('next').onclick=()=>go(i+1);
+  car.addEventListener('mouseenter',()=>clearInterval(timer)); car.addEventListener('mouseleave',restart);
+  addEventListener('resize',layout); go(i);
+})();
+
+/* ---------- 搜尋 ---------- */
+document.getElementById('search').addEventListener('submit',e=>{
+  e.preventDefault(); const q=document.getElementById('q').value.trim();
+  if(document.getElementById('qw').value==='youth'){ open(YOUTH_URL,'_blank'); return; }
+  localStorage.setItem('kt-kids-search',JSON.stringify({q})); location.href='/kids';
+});
+
+/* ---------- 分流 ---------- */
+(function(){
+  const KEY='kt-entry-choice', remember=document.getElementById('remember'), ans=document.getElementById('ans');
+  const saved=localStorage.getItem(KEY);
+  if(saved){remember.checked=true;document.getElementById('door-'+saved)?.classList.add('hl');}
+  remember.addEventListener('change',()=>{if(!remember.checked)localStorage.removeItem(KEY);});
   document.querySelectorAll('.door').forEach(d=>d.addEventListener('click',()=>{
-    if (remember.checked) localStorage.setItem(KEY, d.classList.contains('kids')?'kids':'youth');
-  }));
-  const ans = document.getElementById('ans');
+    if(remember.checked) localStorage.setItem(KEY,d.classList.contains('kids')?'kids':'youth');}));
   document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
     document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed','false'));
     c.setAttribute('aria-pressed','true');
     document.querySelectorAll('.door').forEach(d=>d.classList.remove('hl'));
     const to=c.dataset.to; document.getElementById('door-'+to).classList.add('hl');
     ans.innerHTML = to==='kids'
-      ? '建議你揀 <a href="/kids">童心童玩 · 兒童及家庭活動</a>。家長講座及親子活動都喺呢度。'
-      : '建議你揀 <a href="'+window.KT_YOUTH_URL+'" target="_blank" rel="noopener">青嵐紙 YouTHINK · 青年活動</a>。';
+      ? '建議你揀 <a href="/kids">童心童玩</a>。家長講座及親子活動都喺呢度。'
+      : '建議你揀 <a href="'+YOUTH_URL+'" target="_blank" rel="noopener">青嵐紙 YouTHINK</a>。';
   }));
 })();
+
+/* ---------- 精選活動（示範資料，正式版讀取 KTStore.getActivities()） ---------- */
+(function(){
+  const ACTS=[
+    {t:'小小科學家：廚房實驗室',c:'興趣班',a:'6–8 歲',d:'逢星期六（共4堂）',s:'open'},
+    {t:'親子桌遊夜',c:'親子活動',a:'6 歲或以上＋家長',d:'星期五 7:30pm',s:'few'},
+    {t:'功課輔導小組',c:'學習支援',a:'8–12 歲',d:'逢星期二、四',s:'wait'},
+    {t:'家長講座：同孩子傾好一次偈',c:'家長講座',a:'家長',d:'星期六上午',s:'open'},
+    {t:'聖誕手作工作坊',c:'節日活動',a:'6–12 歲',d:'12月',s:'soon'},
+    {t:'小組：情緒小偵探',c:'小組',a:'8–10 歲',d:'逢星期三',s:'open'},
+  ];
+  const ST={open:['st-open','fa-circle-check','接受報名'],few:['st-few','fa-hourglass-half','名額緊張'],wait:['st-wait','fa-list-ol','額滿・可候補'],soon:['st-soon','fa-clock','即將開放']};
+  const CC={'興趣班':'var(--coral-dk)','親子活動':'var(--sun-dk)','學習支援':'var(--teal-dk)','家長講座':'var(--purple-dk)','節日活動':'var(--coral-dk)','小組':'var(--teal-dk)'};
+  const list=document.getElementById('actsList');
+  const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const render=arr=>{ list.innerHTML=arr.map(x=>{const s=ST[x.s]||ST.open;
+    const pic=x.img?`<div class="ph solid has-img" style="background:center/cover url('${x.img}')"></div>`:'<div class="ph solid">活動相片</div>';
+    return `<a class="act" href="/kids">${pic}<div class="b">
+    <span class="cat" style="color:${CC[x.c]||'var(--ink-2)'}">${esc(x.c)} · ${esc(x.a)}</span><h4>${esc(x.t)}</h4><span class="meta">${esc(x.d)}</span>
+    <span class="st ${s[0]}"><i class="fa-solid ${s[1]}"></i>${s[2]}</span></div></a>`}).join(''); };
+  render(ACTS);
+  /* 正式版：讀取職員後台活動（接受報名／名額緊張／可候補／即將開放） */
+  if(window.KTStore && KTStore.getActivities){
+    Promise.resolve(KTStore.getActivities()).then(all=>{
+      const live=(all||[]).filter(a=>['open','few','wait','soon'].includes(a.status)).slice(0,10)
+        .map(a=>({t:a.title,c:a.cat,a:a.age,d:a.date,s:a.status,img:(a.photo instanceof Blob)?URL.createObjectURL(a.photo):(typeof a.photo==='string'?a.photo:'')}));
+      if(live.length) render(live);
+    }).catch(()=>{});
+  }
+  document.querySelector('.acts-arrow.l').onclick=()=>list.scrollBy({left:-list.clientWidth*.8,behavior:'smooth'});
+  document.querySelector('.acts-arrow.r').onclick=()=>list.scrollBy({left:list.clientWidth*.8,behavior:'smooth'});
+})();
+
+/* ---------- 會訊：讀取職員後台上載內容 ---------- */
+document.querySelectorAll('[data-nl]').forEach(async a=>{
+  const w=a.dataset.nl; let n=null;
+  if(window.KTStore){ try{ n=await KTStore.getNewsletter(w); }catch(e){} }
+  if(n){ const b=a.querySelector('b'), s=a.querySelector('small'); if(b&&n.title) b.textContent=n.title; if(s&&n.period) s.textContent=n.period; }
+  if(n && n.pdfUrl){ a.href=n.pdfUrl; a.target='_blank'; a.rel='noopener'; if(n.pdfName) a.download=n.pdfName; }
+  else a.addEventListener('click',e=>{e.preventDefault();alert('會訊 PDF 尚未上載（可於職員後台上載）');});
+});
+if(window.KTStore && KTStore.applyImages) KTStore.applyImages();
+
+/* ---------- 活動期間（讀取職員後台「童心童玩活動期間」） ---------- */
+if(window.KTStore && KTStore.getKidsPeriod){
+  KTStore.getKidsPeriod().then(p=>{
+    document.getElementById('promoPeriod').textContent = p;
+  }).catch(()=>{});
+}
 </script>
 </body>
 </html>

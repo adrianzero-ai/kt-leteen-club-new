@@ -6,11 +6,17 @@
 - **背景延續**：本專案延續舊專案 `44a99bad-e351-4e05-867b-c17f658a2626`（青嵐紙 YouTHINK 青年活動網站），本次新增「童心童玩」兒童及家庭活動線，並以分流入口頁銜接兩條活動線。
 
 ## 功能總覽
-1. **會員分流入口頁** `/`
-   - Hero + 兩個入口卡（童心童玩 / 青嵐紙 YouTHINK）
-   - 「唔肯定揀邊個？」身份提示 chips（小學生／家長／中學生／已畢業），按下後高亮建議卡並顯示提示文字
-   - 「記住我的選擇」checkbox → 存 `localStorage: kt-entry-choice`，下次載入自動高亮對應卡
-   - 會員方案（個人 $29 / 家庭 $60）說明區
+1. **會員分流入口頁** `/`（**2026-09-25 重新設計**：改用日式入口網站風格，參考 Genspark Design 交付稿 `design_handoff_homepage_portal.zip`；舊版備份於 `src/pages/entry.old.raw.html`）
+   - 頁面已改為**獨立版面**（不再套用 `kt-shared.css`／`kt-shared.js` 的共用頁首頁尾，改為頁內自帶頭尾），品牌色沿用觀塘樂Teen會 Logo 色系（`--brand-orange` `--brand-yellow` `--brand-green` + 原有 `--coral` `--teal` `--sun` `--purple`）
+   - **頂部彩條**（綠／黃／橙三色，取自 Logo 底線）→ **Header**（sticky，Logo＋搜尋列（可選「兒童及家庭」／「青年」範圍，送出後導向對應頁並帶入搜尋關鍵字）＋ 6 個圖示捷徑：童心童玩／青嵐紙／會員制度／會訊／中心位置（連到 `/kids#map`）／聯絡我們）
+   - **宣傳條**（橙底：「新一期＋活動期間＋現正接受報名＋睇精選活動」，期間文字讀取職員後台「童心童玩活動期間」設定）→ **歡迎條**（歡迎語＋「成為會員」捷徑）
+   - **輪播**（4 張大 banner：① 秋冬活動季主視覺，含山山／橋橋／石石吉祥物插畫與浮動動畫 ② 童心童玩 ③ 青嵐紙 YouTHINK ④ 會員招募，6 秒自動播放、hover 暫停、可左右箭嘴／圓點切換，記住上次瀏覽位置 `localStorage: kt-home-slide`）
+   - **快速入口方塊列**（6 格：童心童玩／青嵐紙／個人會員／家庭會員／最新會訊／致電中心）
+   - **「01 你想參加邊類活動？」分流區**：兩個入口卡（童心童玩 / 青嵐紙 YouTHINK，插畫可由職員後台上載 `img.doorKids`／`img.doorYouth`）＋「唔肯定揀邊個？」身份提示 chips（小學生／家長／中學生／已畢業），按下後高亮建議卡並顯示提示文字；「記住我的選擇」checkbox → 存 `localStorage: kt-entry-choice`，下次載入自動高亮對應卡
+   - **「02 精選活動」**：橫向捲動活動卡（讀取 `KTStore.getActivities()` 狀態為接受報名／名額緊張／可候補／即將開放的首 10 個，無資料時顯示示範內容），可左右箭嘴或滑動捲動
+   - **「03 認識我哋嘅社區小夥伴」**：山山／橋橋／石石吉祥物介紹卡
+   - **會員方案＋會訊下載**（個人 $29 / 家庭 $60 說明區＋《童心童玩》《青嵐紙》會訊下載連結，讀取職員後台上載內容）
+   - **Footer**（深色，Logo／地址電話／開放時間／活動入口捷徑；點擊 Logo 進入 `/admin` 職員登入）
 2. **童心童玩活動頁** `/kids`
    - Hero（**頂部「兒童及家庭活動 · OOOO年OO月至OOOO年OO月」期間文字現由職員後台自訂**，不再寫死於前端；標語文字已改為「為觀塘區6至12歲小童及家長而設的興趣班、小組、學習支援、親子及家長活動」）、3 格快速資訊、右上角搜尋框（輸入活動名稱／內容／年齡／對象／類別／地點等關鍵字即時篩選，存 `localStorage: kt-kids-search`）
    - 活動卡 grid（示範資料，來源 `kids-data.js`）、狀態圖例（接受報名／名額緊張／額滿可候補／已額滿／即將開放）
@@ -41,7 +47,7 @@
 青年活動入口卡連到現有網站（外部連結）：`https://14e1204a-5a66-48ec-bbde-62ea8383b260.vip.gensparksite.com/`
 
 ## 技術架構
-- **框架**：Hono（`src/index.tsx`），透過 Vite `?raw` 匯入三份設計稿還原的靜態 HTML 頁面（`src/pages/*.raw.html`），逐一調整資源路徑（`kt-shared.css`、各 JS、`assets/logo.png` → `/static/...`）與內部連結（`index.html`→`/`、`童心童玩.html`→`/kids`、`admin.html`→`/admin`）。
+- **框架**：Hono（`src/index.tsx`），透過 Vite `?raw` 匯入三份設計稿還原的靜態 HTML 頁面（`src/pages/*.raw.html`），逐一調整資源路徑（`kt-shared.css`、各 JS、`assets/logo.png` → `/static/...`）與內部連結（`index.html`→`/`、`童心童玩.html`→`/kids`、`admin.html`→`/admin`）。**其中 `entry.raw.html`（首頁 `/`）為獨立頁面，不套用 `kt-shared.css`／`kt-shared.js`，頁首頁尾直接內嵌於頁面 HTML／CSS 中；`kids.raw.html`、`admin.raw.html` 則維持共用 `kt-shared` 頁首頁尾**。舊版首頁備份於 `src/pages/entry.old.raw.html`（未被路由使用，僅供對照）。
 - **部署平台**：Cloudflare Pages（Workers 執行環境）
 - **前端資源**：`public/static/` 下的 `kt-shared.css`、`admin.css`、`kt-shared.js`、`kt-store.js`、`kids-data.js`、`admin.js`、`assets/logo.png`、`favicon.png`
 - **資料模型（活動，示範資料 in `kids-data.js`）**：
@@ -68,6 +74,8 @@
 - **儲存服務（目前）**：瀏覽器 `localStorage`（搜尋關鍵字、分流選擇）+ `IndexedDB`（後台上載的圖片／會訊／活動／活動回顧／主題內容／地圖設定資料，原型示範用，`kt-store.js`；`KTStore.getGallery()` / `KTStore.getTopics()` 沒有後台資料時會 fallback 到示範資料；`KTStore.getMapEmbedUrl()` 依 `map.config` 產生 Google Maps 嵌入網址）
 
 ## 尚未實作 / 上線前必做（沿用設計稿 README 之上線清單）
+- [ ] 首頁輪播 slide ②③（童心童玩／青嵐紙）及分流卡嘅相片佔位，需由職員後台上載真實相片（`img.doorKids`／`img.doorYouth` 已接駁 `data-cms-img`；輪播 slide 相片目前為文字佔位框，尚未接駁後台）
+- [ ] 首頁「精選活動」目前讀取 `KTStore.getActivities()` 前 10 個「接受報名／名額緊張／可候補／即將開放」活動，建議上線前於後台確認活動排序及內容是否符合預期
 - [ ] 替換全部示範活動資料（`kids-data.js`）為中心確認之真實資料，並為每個活動填上真實的 Microsoft Forms 連結
 - [ ] 替換示範「活動回顧」相片（`KIDS_GALLERY`）及「主題內容」文字／相片（`KIDS_TOPICS`）為真實內容
 - [ ] 確認「中心位置」 Google Maps 地址／嵌入網址正確指向真實地點（後台 → 圖片及插畫 → 中心位置地圖面板）
@@ -91,4 +99,4 @@
 - **平台**：Cloudflare Pages（Hono + Vite）
 - **狀態**：✅ 沙盒內以 PM2 + wrangler pages dev 運行於 port 3000（本地開發預覽）；正式部署需依 Cloudflare 專案設定執行 `wrangler pages deploy`
 - **技術棧**：Hono + TypeScript + Vite + Cloudflare Workers（Pages）
-- **最後更新**：2026-09-25
+- **最後更新**：2026-09-25（首頁重新設計）

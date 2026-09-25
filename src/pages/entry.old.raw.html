@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/static/favicon.png">
+<title>選擇活動｜香港基督教服務處 觀塘樂Teen會</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+<link rel="stylesheet" href="/static/kt-shared.css">
+<style>
+.hero{padding:56px 0 24px;text-align:center}
+.hero .eyebrow{font-weight:700;color:var(--ink-3);font-size:15px;letter-spacing:.08em}
+.hero h1{font-size:clamp(34px,5vw,56px);font-weight:900;line-height:1.2;margin:10px 0 12px}
+.hero p{color:var(--ink-2);font-size:18px;margin:0 auto;max-width:34em}
+
+.split{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:40px}
+@media (max-width:860px){.split{grid-template-columns:1fr}}
+.door{position:relative;display:flex;flex-direction:column;border-radius:36px;overflow:hidden;text-decoration:none;color:var(--ink);box-shadow:var(--shadow);transition:transform .25s ease, box-shadow .25s ease;isolation:isolate}
+.door:hover{transform:translateY(-6px);box-shadow:var(--shadow-hi)}
+.door.kids{background:#ffe9b8}
+.door.youth{background:#c9f0ea}
+.door .art{aspect-ratio:16/9;margin:20px 20px 0;border-radius:24px}
+.door .body{padding:26px 32px 32px;display:flex;flex-direction:column;gap:14px;flex:1}
+.door .tags{display:flex;gap:8px;flex-wrap:wrap}
+.door h2{font-size:clamp(30px,3.4vw,40px);font-weight:900;line-height:1.15}
+.door h2 small{display:block;font-size:17px;font-weight:700;color:var(--ink-2);margin-top:6px;font-family:'Noto Sans TC',sans-serif}
+.door ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;color:var(--ink-2);font-size:16px}
+.door li{display:flex;gap:10px}
+.door li i{margin-top:6px;font-size:13px;width:14px}
+.door.kids li i{color:var(--coral-dk)}
+.door.youth li i{color:var(--teal-dk)}
+.door .go{margin-top:auto;padding-top:8px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.door .go .btn{pointer-events:none}
+.door .news{font-size:14px;color:var(--ink-2)}
+.door .news b{color:var(--ink)}
+.door.hl{outline:4px solid var(--ink);outline-offset:4px}
+
+.helper{margin:40px auto 0;max-width:860px;background:#fff;border-radius:var(--r-lg);padding:24px 28px;box-shadow:var(--shadow);display:grid;grid-template-columns:auto 1fr;gap:12px 24px;align-items:center}
+.helper h3{font-size:18px}
+.helper .chips{display:flex;gap:10px;flex-wrap:wrap}
+.chip{border:2px solid var(--line);background:#fff;border-radius:999px;min-height:44px;padding:0 18px;font:600 15px 'Noto Sans TC',sans-serif;cursor:pointer;color:var(--ink)}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.helper .ans{grid-column:1/-1;font-size:15px;color:var(--ink-2);margin:0}
+.helper .ans:empty{display:none}
+.helper .ans a{font-weight:700}
+@media (max-width:700px){.helper{grid-template-columns:1fr}}
+
+.member{margin-top:56px;display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:20px;align-items:stretch}
+.member .intro h3{font-size:24px;font-weight:900;margin-bottom:8px}
+.member .intro p{margin:0 0 16px;color:var(--ink-2);font-size:16px}
+.plan{background:#fff;border-radius:var(--r-lg);padding:24px;border:2px solid var(--line)}
+.plan .price{font-size:40px;font-weight:800;line-height:1}
+.plan .price span{font-size:15px;color:var(--ink-3);font-weight:600;font-family:'Noto Sans TC'}
+.plan h4{margin:0 0 10px;font-size:17px}
+.plan p{margin:10px 0 0;font-size:14px;color:var(--ink-2)}
+@media (max-width:860px){.member{grid-template-columns:1fr}}
+.remember{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:22px;font-size:15px;color:var(--ink-2)}
+.remember input{width:20px;height:20px;accent-color:var(--ink)}
+</style>
+</head>
+<body data-page="entry">
+<div id="hdr"></div>
+
+<main class="wrap" data-screen-label="01 會員分流入口">
+  <section class="hero">
+    <div class="eyebrow">觀塘樂Teen會 · 6 至 24 歲兒童、青少年及家長</div>
+    <h1>你想參加邊類活動？</h1>
+    <p>我們為不同年齡的會員分開整理活動資訊。揀一個入口，就可以直接睇到啱你嘅活動同報名方法。</p>
+  </section>
+
+  <div class="split">
+    <a class="door kids" id="door-kids" href="/kids">
+      <div class="art ph" data-cms-img="img.doorKids">分流卡插畫<br>（小朋友與家長 · 可用插畫）</div>
+      <div class="body">
+        <div class="tags"><span class="badge b-coral"><i class="fa-solid fa-child-reaching"></i> 6–12 歲</span><span class="badge b-sun"><i class="fa-solid fa-people-roof"></i> 家長 · 親子</span></div>
+        <h2 class="fh">童心童玩<small>兒童及家庭活動</small></h2>
+        <ul>
+          <li><i class="fa-solid fa-circle"></i>兒童興趣班、功課輔導、小組</li>
+          <li><i class="fa-solid fa-circle"></i>親子活動、家長講座及工作坊</li>
+          <li><i class="fa-solid fa-circle"></i>假期及節日活動</li>
+        </ul>
+        <div class="go">
+          <span class="news">會訊：<b data-nl-title="kids">《童心童玩》</b></span>
+          <span class="btn btn-coral">進入兒童及家庭活動 <i class="fa-solid fa-arrow-right"></i></span>
+        </div>
+      </div>
+    </a>
+
+    <a class="door youth" id="door-youth" href="https://14e1204a-5a66-48ec-bbde-62ea8383b260.vip.gensparksite.com/" target="_blank" rel="noopener">
+      <div class="art ph cool" data-cms-img="img.doorYouth">分流卡插畫<br>（青少年 · 可用插畫）</div>
+      <div class="body">
+        <div class="tags"><span class="badge b-teal"><i class="fa-solid fa-person-running"></i> 13–24 歲</span><span class="badge b-purple"><i class="fa-solid fa-bolt"></i> 青年發辦</span></div>
+        <h2 class="fh">青嵐紙 YouTHINK<small>青年活動</small></h2>
+        <ul>
+          <li><i class="fa-solid fa-circle"></i>興趣發展、生涯規劃</li>
+          <li><i class="fa-solid fa-circle"></i>義工服務、領袖訓練</li>
+          <li><i class="fa-solid fa-circle"></i>心靈健康、自我關懷</li>
+        </ul>
+        <div class="go">
+          <span class="news">會訊：<b data-nl-title="youth">《青嵐紙》YouTHINK</b></span>
+          <span class="btn btn-teal">進入青年活動 <i class="fa-solid fa-arrow-right"></i></span>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <label class="remember"><input type="checkbox" id="remember"> 記住我的選擇，下次直接進入</label>
+
+  <section class="helper" aria-labelledby="helper-h">
+    <h3 id="helper-h">唔肯定揀邊個？</h3>
+    <div class="chips" role="group" aria-label="選擇參加者">
+      <button class="chip" data-to="kids" aria-pressed="false">我係小學生</button>
+      <button class="chip" data-to="kids" aria-pressed="false">我係家長</button>
+      <button class="chip" data-to="youth" aria-pressed="false">我係中學生</button>
+      <button class="chip" data-to="youth" aria-pressed="false">我已畢業／工作</button>
+    </div>
+    <p class="ans" id="ans" aria-live="polite"></p>
+  </section>
+
+  <section class="member" aria-labelledby="mem-h">
+    <div class="intro">
+      <h3 id="mem-h">未係會員？</h3>
+      <p>會員可以優惠價參加活動，並享指定商戶優惠。帶備身份證明文件及會費，親身到中心辦理。經濟有困難可申請豁免年費。</p>
+      <a class="btn btn-ink" href="https://14e1204a-5a66-48ec-bbde-62ea8383b260.vip.gensparksite.com/about.html#membership" target="_blank" rel="noopener"><i class="fa-solid fa-id-card"></i> 了解會員制度</a>
+    </div>
+    <div class="plan">
+      <h4>個人會員</h4>
+      <div class="price fh">$29 <span>／每人每年</span></div>
+      <p>6 至 24 歲</p>
+    </div>
+    <div class="plan">
+      <h4>家庭會員</h4>
+      <div class="price fh">$60 <span>／每家庭每年</span></div>
+      <p>6 歲或以上直系親屬；其中一人須符合個人會員資格</p>
+    </div>
+  </section>
+</main>
+
+<div id="ftr"></div>
+<script src="/static/kt-store.js"></script>
+<script src="/static/kt-shared.js"></script>
+<script>['kids','youth'].forEach(async w=>{const n=await KTStore.getNewsletter(w);document.querySelectorAll('[data-nl-title="'+w+'"]').forEach(e=>e.textContent=n.title);});</script>
+<script>
+(function(){
+  const KEY='kt-entry-choice';
+  const saved = localStorage.getItem(KEY);
+  const remember = document.getElementById('remember');
+  if (saved){ remember.checked = true; document.getElementById('door-'+saved)?.classList.add('hl'); }
+  remember.addEventListener('change',()=>{ if(!remember.checked) localStorage.removeItem(KEY); });
+  document.querySelectorAll('.door').forEach(d=>d.addEventListener('click',()=>{
+    if (remember.checked) localStorage.setItem(KEY, d.classList.contains('kids')?'kids':'youth');
+  }));
+  const ans = document.getElementById('ans');
+  document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
+    document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed','false'));
+    c.setAttribute('aria-pressed','true');
+    document.querySelectorAll('.door').forEach(d=>d.classList.remove('hl'));
+    const to=c.dataset.to; document.getElementById('door-'+to).classList.add('hl');
+    ans.innerHTML = to==='kids'
+      ? '建議你揀 <a href="/kids">童心童玩 · 兒童及家庭活動</a>。家長講座及親子活動都喺呢度。'
+      : '建議你揀 <a href="'+window.KT_YOUTH_URL+'" target="_blank" rel="noopener">青嵐紙 YouTHINK · 青年活動</a>。';
+  }));
+})();
+</script>
+</body>
+</html>
