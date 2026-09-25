@@ -51,6 +51,15 @@
     <section class="tab" id="tab-images" data-screen-label="後台-圖片">
       <header class="th"><h2>圖片及插畫</h2><p>上載後即時更新前台。建議 JPG／PNG，每張 5MB 以內。</p></header>
       <div class="img-grid" id="imgGrid"></div>
+
+      <header class="th" style="margin-top:32px"><h2>中心位置地圖</h2><p>童心童玩頁「中心位置」會以 Google Maps 嵌入顯示，免上載圖片，地圖會隨地址自動更新。</p></header>
+      <div class="map-panel">
+        <label>中心地址（用於自動產生地圖）<input id="mapAddr" placeholder="例：九龍觀塘安達邨孝達樓地下"></label>
+        <p class="hint">或貼上 Google Maps「分享」→「嵌入地圖」提供的完整網址，優先使用：</p>
+        <label>Google Maps 嵌入網址（選填，較精準）<input id="mapUrl" type="url" placeholder="https://www.google.com/maps/embed?..."></label>
+        <div class="acts-row"><button class="btn btn-ink sm" id="mapSave"><i class="fa-solid fa-check"></i> 儲存並更新地圖</button><button class="linkbtn" id="mapReset">還原預設地址</button></div>
+        <div class="map-preview" id="mapPreview"><iframe id="mapPreviewFrame" title="地圖預覽" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+      </div>
     </section>
 
     <!-- 會訊 -->

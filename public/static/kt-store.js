@@ -71,5 +71,14 @@
     for(const t of list){ if(t.photo instanceof Blob) t.photoUrl=url(t.photo,'top.'+t.id); }
     return list;
   }
-  window.KTStore={get,set,del,keys,applyImages,getNewsletter,getActivities,getGallery,getTopics};
+  // 中心位置地圖（Google Maps 嵌入，免 API 金鑰）
+  const MAP_DEFAULT_ADDR = '香港基督教服務處 觀塘樂Teen會 九龍觀塘安達邨孝達樓地下';
+  function mapEmbedFromAddr(addr){ return 'https://www.google.com/maps?q='+encodeURIComponent(addr)+'&output=embed'; }
+  async function getMapEmbedUrl(){
+    const m = await get('map.config')||{};
+    if(m.embedUrl) return m.embedUrl;
+    return mapEmbedFromAddr(m.address || MAP_DEFAULT_ADDR);
+  }
+  window.KTStore={get,set,del,keys,applyImages,getNewsletter,getActivities,getGallery,getTopics,getMapEmbedUrl};
+  window.KT_MAP_DEFAULT_ADDR = MAP_DEFAULT_ADDR;
 })();

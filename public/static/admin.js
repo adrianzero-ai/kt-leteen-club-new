@@ -22,7 +22,7 @@ let inited=false;
 function init(){
   if(inited) return; inited=true;
   const tab=localStorage.getItem('kt-admin-tab'); if(tab) document.querySelector(`.side nav button[data-tab="${tab}"]`)?.click();
-  renderImages(); renderNews(); renderActs(); renderGallery(); renderTopics();
+  renderImages(); renderNews(); renderActs(); renderGallery(); renderTopics(); renderMap();
 }
 
 function setPh(el,blob,{contain}={}){
@@ -41,8 +41,29 @@ const SLOTS=[
   {k:'img.doorKids', name:'分流卡插畫 · 兒童及家庭', where:'分流入口頁 › 左卡', ratio:'16:9', cool:false},
   {k:'img.doorYouth', name:'分流卡插畫 · 青年', where:'分流入口頁 › 右卡', ratio:'16:9', cool:true},
   {k:'img.kidsHero', name:'童心童玩主視覺相片', where:'童心童玩頁 › 頂部大圖', ratio:'16:9', cool:false},
-  {k:'img.centreMap', name:'觀塘樂Teen會地圖／街景圖', where:'童心童玩頁 › 中心位置', ratio:'4:3', cool:false},
 ];
+/* ---------- 中心位置地圖 ---------- */
+async function renderMap(){
+  const m = await S.get('map.config')||{};
+  const addr = m.address || window.KT_MAP_DEFAULT_ADDR || '';
+  $('mapAddr').value = m.address || '';
+  $('mapAddr').placeholder = window.KT_MAP_DEFAULT_ADDR || '例：九龍觀塘安達邨孝達樓地下';
+  $('mapUrl').value = m.embedUrl || '';
+  updMapPreview(m.embedUrl || ('https://www.google.com/maps?q='+encodeURIComponent(addr)+'&output=embed'));
+}
+function updMapPreview(src){ $('mapPreviewFrame').src = src; }
+$('mapAddr').addEventListener('input',()=>{ if(!$('mapUrl').value.trim()) updMapPreview('https://www.google.com/maps?q='+encodeURIComponent($('mapAddr').value.trim()||window.KT_MAP_DEFAULT_ADDR)+'&output=embed'); });
+$('mapUrl').addEventListener('input',()=>{ const v=$('mapUrl').value.trim(); if(v) updMapPreview(v); });
+$('mapSave').addEventListener('click',async()=>{
+  const address=$('mapAddr').value.trim(), embedUrl=$('mapUrl').value.trim();
+  if(embedUrl && !/^https?:\/\//.test(embedUrl)){toast('地圖嵌入網址須以 http:// 或 https:// 開頭');return;}
+  await S.set('map.config',{address,embedUrl}); toast('已更新中心位置地圖'); renderMap();
+});
+$('mapReset').addEventListener('click',async()=>{
+  if(!confirm('還原為預設地址？')) return;
+  await S.del('map.config'); toast('已還原預設地址'); renderMap();
+});
+
 async function renderImages(){
   const g=$('imgGrid'); g.innerHTML='';
   for(const s of SLOTS){
