@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/static/favicon.png">
+<title>童心童玩 · 兒童及家庭活動｜觀塘樂Teen會</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+<link rel="stylesheet" href="/static/kt-shared.css">
+<style>
+.crumb{font-size:14px;color:var(--ink-3);padding:20px 0 0}
+.crumb a{color:var(--ink-2)}
+/* Hero */
+.k-hero{background:#ffe9b8;border-radius:40px;margin-top:16px;padding:48px 48px;display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center;position:relative;overflow:hidden}
+.k-hero::after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:#ffd88a;right:-80px;bottom:-110px;z-index:0}
+.k-hero > *{position:relative;z-index:1}
+.k-hero h1{font-size:clamp(42px,6vw,72px);font-weight:800;line-height:1.05}
+.k-hero h1 span{display:block;font-size:.36em;font-weight:700;color:var(--coral-dk);font-family:'Noto Sans TC';margin-top:10px;letter-spacing:.02em}
+.k-hero p{font-size:18px;color:var(--ink-2);margin:16px 0 24px;max-width:28em}
+.k-hero .ctas{display:flex;gap:12px;flex-wrap:wrap}
+.k-hero .art{aspect-ratio:4/3;border-radius:28px}
+@media (max-width:860px){.k-hero{grid-template-columns:1fr;padding:32px 24px;border-radius:28px}}
+
+/* Quick facts */
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
+.fact{background:#fff;border-radius:var(--r-md);padding:18px 22px;display:flex;gap:14px;align-items:center;border:2px solid var(--line)}
+.fact i{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none;font-size:18px}
+.fact b{display:block;font-size:16px}
+.fact span{font-size:14px;color:var(--ink-2)}
+@media (max-width:860px){.facts{grid-template-columns:1fr}}
+
+/* Section heads */
+.sh{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin:64px 0 20px}
+.sh h2{font-size:clamp(28px,3.2vw,38px);font-weight:900}
+.sh p{margin:6px 0 0;color:var(--ink-2)}
+
+/* Filters */
+.filters{background:#fff;border-radius:var(--r-lg);padding:20px 24px;box-shadow:var(--shadow);display:grid;gap:14px;position:sticky;top:84px;z-index:20}
+.frow{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}
+.frow > .lab{font-weight:700;font-size:14px;color:var(--ink-3);width:64px;flex:none}
+.pill{border:2px solid var(--line);background:#fff;border-radius:999px;min-height:40px;padding:0 16px;font:600 15px 'Noto Sans TC',sans-serif;cursor:pointer;color:var(--ink)}
+.pill:hover{border-color:var(--ink-3)}
+.pill[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.toggle{display:inline-flex;gap:8px;align-items:center;font-weight:600;font-size:15px;margin-left:auto;cursor:pointer;white-space:nowrap}
+.toggle input{width:20px;height:20px;accent-color:var(--teal)}
+.count{font-size:14px;color:var(--ink-3)}
+@media (max-width:860px){.filters{position:static}.frow > .lab{width:100%}.toggle{margin-left:0}}
+
+/* Cards */
+.grid-act{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px;margin-top:24px}
+.act{background:#fff;border-radius:var(--r-lg);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;transition:transform .2s, box-shadow .2s;cursor:pointer;border:0;padding:0;text-align:left;font:inherit;color:inherit}
+.act:hover{transform:translateY(-5px);box-shadow:var(--shadow-hi)}
+.act .ph{aspect-ratio:16/10}
+.act .bd{padding:20px 22px 22px;display:flex;flex-direction:column;gap:10px;flex:1}
+.act .top{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.act h3{font-size:20px;font-weight:800;line-height:1.35}
+.act dl{margin:0;display:grid;grid-template-columns:20px 1fr;gap:4px 8px;font-size:15px;color:var(--ink-2)}
+.act dt{color:var(--ink-3);text-align:center}
+.act dd{margin:0}
+.act .ft{margin-top:auto;padding-top:12px;border-top:1px dashed var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px}
+.act .ft b{font-size:15px}
+.act .more{color:var(--coral-dk);font-weight:700;white-space:nowrap}
+.act.dim .ph{filter:grayscale(.7);opacity:.75}
+.empty{grid-column:1/-1;text-align:center;padding:48px;background:#fff;border-radius:var(--r-lg);color:var(--ink-2)}
+
+/* Legend */
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center;font-size:14px;color:var(--ink-3)}
+
+/* How to */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:s}
+.step{background:#fff;border-radius:var(--r-lg);padding:24px;border:2px solid var(--line);position:relative}
+.step::before{counter-increment:s;content:counter(s);font-family:'Baloo 2';font-weight:800;font-size:40px;line-height:1;color:var(--coral);display:block;margin-bottom:8px}
+.step h3{font-size:18px;margin-bottom:6px}
+.step p{margin:0;font-size:15px;color:var(--ink-2)}
+@media (max-width:860px){.steps{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.steps{grid-template-columns:1fr}}
+
+/* Newsletter + notes */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media (max-width:860px){.two{grid-template-columns:1fr}}
+.nl{background:var(--ink);color:#fff;border-radius:var(--r-lg);padding:28px;display:grid;grid-template-columns:140px 1fr;gap:24px;align-items:center}
+.nl .cover{aspect-ratio:3/4;border-radius:12px}
+.nl h3{font-size:24px;font-weight:900}
+.nl p{color:#d1d5db;font-size:15px;margin:8px 0 16px}
+.nl .btn{background:var(--sun);color:var(--ink)}
+.notes{background:#fff;border-radius:var(--r-lg);padding:28px;border:2px solid var(--line)}
+.notes h3{font-size:20px;margin-bottom:10px}
+.notes ul{margin:0;padding-left:20px;display:grid;gap:6px;font-size:15px;color:var(--ink-2)}
+
+/* Drawer */
+.scrim{position:fixed;inset:0;background:rgba(31,41,55,.45);z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--cream);z-index:61;transform:translateX(100%);transition:transform .28s ease;overflow-y:auto;box-shadow:-20px 0 40px -20px rgba(0,0,0,.3)}
+.drawer.on{transform:none}
+.drawer .ph{aspect-ratio:16/9}
+.drawer .x{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;font-size:18px;cursor:pointer;box-shadow:var(--shadow);z-index:2}
+.drawer .in{padding:24px 28px 40px;display:grid;gap:18px}
+.drawer h2{font-size:28px;font-weight:900;line-height:1.3}
+.drawer .info{background:#fff;border-radius:var(--r-md);padding:18px 20px;display:grid;grid-template-columns:auto 1fr;gap:10px 16px;font-size:16px}
+.drawer .info dt{color:var(--ink-3);font-weight:600}
+.drawer .info dd{margin:0;font-weight:500}
+.meter{height:10px;background:#eee7d9;border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--teal);border-radius:99px}
+.drawer .cta{display:grid;gap:10px}
+.drawer .cta .btn{width:100%}
+.drawer .fine{font-size:14px;color:var(--ink-3)}
+.form{background:#fff;border-radius:var(--r-md);padding:20px;display:grid;gap:14px}
+.form label{display:grid;gap:6px;font-weight:700;font-size:15px}
+.form input,.form select{min-height:48px;border:2px solid var(--line);border-radius:12px;padding:0 14px;font:500 16px 'Noto Sans TC',sans-serif;background:#fff}
+.form input:focus,.form select:focus{border-color:var(--teal);outline:none}
+.ok{background:var(--teal-lt);color:var(--teal-dk);border-radius:var(--r-md);padding:20px;font-weight:600}
+</style>
+</head>
+<body data-page="kids">
+<div id="hdr"></div>
+
+<main class="wrap" data-screen-label="02 童心童玩活動頁">
+  <nav class="crumb" aria-label="位置"><a href="/">選擇活動</a> ／ 童心童玩 · 兒童及家庭活動</nav>
+
+  <section class="k-hero">
+    <div>
+      <span class="badge b-coral"><i class="fa-solid fa-child-reaching"></i> 兒童及家庭活動 · 2026年10月至2027年1月</span>
+      <h1 class="fh" style="margin-top:14px">童心童玩<span>一齊玩、一齊學、一齊成長</span></h1>
+      <p>為觀塘區 6 至 12 歲小朋友及家長而設的興趣班、學習支援、親子活動同家長講座。</p>
+      <div class="ctas">
+        <a class="btn btn-coral" href="#list"><i class="fa-solid fa-calendar-check"></i> 睇今期活動</a>
+        <a class="btn btn-ghost" href="#how"><i class="fa-solid fa-circle-question"></i> 點樣報名</a>
+      </div>
+    </div>
+    <div class="art ph" data-cms-img="img.kidsHero">真實活動相片<br>（小朋友活動現場，需家長同意使用肖像）</div>
+  </section>
+
+  <div class="facts">
+    <div class="fact"><i class="fa-solid fa-child" style="background:var(--sun-lt);color:var(--sun-dk)"></i><div><b>小一至小六</b><span>部分活動需家長陪同</span></div></div>
+    <div class="fact"><i class="fa-solid fa-id-card" style="background:var(--coral-lt);color:var(--coral-dk)"></i><div><b>會員優惠價</b><span>家庭會員 $60／年，可申請豁免</span></div></div>
+    <div class="fact"><i class="fa-solid fa-phone" style="background:var(--teal-lt);color:var(--teal-dk)"></i><div><b>查詢 2342 6156</b><span>親臨中心或致電報名</span></div></div>
+  </div>
+
+  <div class="sh" id="list">
+    <div><h2>今期活動</h2><p>用下面篩選，快速搵到啱你小朋友嘅活動。</p></div>
+  </div>
+
+  <section class="filters" aria-label="活動篩選">
+    <div class="frow" role="group" aria-label="參加者">
+      <span class="lab">參加者</span>
+      <button class="pill" data-f="who" data-v="all" aria-pressed="true">全部</button>
+      <button class="pill" data-f="who" data-v="p1-2" aria-pressed="false">小一至小二</button>
+      <button class="pill" data-f="who" data-v="p3-4" aria-pressed="false">小三至小四</button>
+      <button class="pill" data-f="who" data-v="p5-6" aria-pressed="false">小五至小六</button>
+      <button class="pill" data-f="who" data-v="parent" aria-pressed="false">家長</button>
+    </div>
+    <div class="frow" role="group" aria-label="類別">
+      <span class="lab">類別</span>
+      <button class="pill" data-f="cat" data-v="all" aria-pressed="true">全部</button>
+      <button class="pill" data-f="cat" data-v="興趣班" aria-pressed="false">興趣班</button>
+      <button class="pill" data-f="cat" data-v="學習支援" aria-pressed="false">學習支援</button>
+      <button class="pill" data-f="cat" data-v="親子活動" aria-pressed="false">親子活動</button>
+      <button class="pill" data-f="cat" data-v="家長講座" aria-pressed="false">家長講座</button>
+      <button class="pill" data-f="cat" data-v="小組" aria-pressed="false">小組</button>
+      <button class="pill" data-f="cat" data-v="節日活動" aria-pressed="false">節日活動</button>
+    </div>
+    <div class="frow" role="group" aria-label="月份">
+      <span class="lab">月份</span>
+      <button class="pill" data-f="month" data-v="all" aria-pressed="true">全部</button>
+      <button class="pill" data-f="month" data-v="10月" aria-pressed="false">10月</button>
+      <button class="pill" data-f="month" data-v="11月" aria-pressed="false">11月</button>
+      <button class="pill" data-f="month" data-v="12月" aria-pressed="false">12月</button>
+      <button class="pill" data-f="month" data-v="1月" aria-pressed="false">1月</button>
+      <label class="toggle"><input type="checkbox" id="onlyOpen"> 只顯示仲可以報名</label>
+    </div>
+  </section>
+
+  <div class="legend" aria-label="報名狀態說明">
+    <span>狀態：</span>
+    <span class="status st-open"><i class="fa-solid fa-circle-check"></i>接受報名</span>
+    <span class="status st-few"><i class="fa-solid fa-hourglass-half"></i>名額緊張</span>
+    <span class="status st-wait"><i class="fa-solid fa-list-ol"></i>額滿 · 可候補</span>
+    <span class="status st-full"><i class="fa-solid fa-ban"></i>已額滿</span>
+    <span class="count" id="count" aria-live="polite" style="margin-left:auto"></span>
+  </div>
+
+  <div class="grid-act" id="grid"></div>
+
+  <div class="sh" id="how"><div><h2>點樣報名</h2><p>先到先得，額滿即止。個別活動須經面見挑選。</p></div></div>
+  <div class="steps">
+    <div class="step"><h3>揀活動</h3><p>喺上面篩選，睇清楚對象、日期同費用。</p></div>
+    <div class="step"><h3>填報名表</h3><p>網上預留名額，或到中心索取報名表。</p></div>
+    <div class="step"><h3>到中心繳費</h3><p>預留後 3 個工作天內到中心繳費，逾期名額會讓予候補。</p></div>
+    <div class="step"><h3>收確認通知</h3><p>職員會以電話或短訊確認。活動前如有改動亦會通知。</p></div>
+  </div>
+
+  <div class="sh"><div><h2>會訊及報名須知</h2></div></div>
+  <div class="two">
+    <div class="nl">
+      <div class="cover ph" id="nlCover">會訊封面</div>
+      <div>
+        <h3 id="nlTitle">《童心童玩》</h3>
+        <p><span id="nlPeriod">2026年10月至2027年1月號</span> · 完整活動資料、報名日期及表格</p>
+        <a class="btn" id="nlBtn" href="#"><i class="fa-solid fa-download"></i> 下載會訊 PDF</a>
+      </div>
+    </div>
+    <div class="notes">
+      <h3>報名須知（摘要）</h3>
+      <ul>
+        <li>參加者可隨時口頭申請退出活動；退款及行政費按「活動報名須知」處理。</li>
+        <li>經濟有困難的家庭，可向職員查詢活動費用減免。</li>
+        <li>惡劣天氣（八號風球或以上、黑色暴雨）活動將暫停，另行通知。</li>
+        <li>活動期間拍攝的相片，只會在家長同意下用於中心宣傳。</li>
+      </ul>
+    </div>
+  </div>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="d-title" aria-hidden="true">
+  <button class="x" id="dx" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button>
+  <div id="dbody"></div>
+</aside>
+
+<div id="ftr"></div>
+<script src="/static/kt-store.js"></script>
+<script src="/static/kt-shared.js"></script>
+<script src="/static/kids-data.js"></script>
+<script>
+(async function(){
+  // 會訊（後台上載）
+  const nl = await KTStore.getNewsletter('kids');
+  document.getElementById('nlTitle').textContent = nl.title;
+  document.getElementById('nlPeriod').textContent = nl.period;
+  if (nl.coverUrl){ const c=document.getElementById('nlCover'); c.classList.add('has-img'); c.style.backgroundImage='url("'+nl.coverUrl+'")'; }
+  const nb=document.getElementById('nlBtn');
+  if (nl.pdfUrl){ nb.href=nl.pdfUrl; nb.target='_blank'; nb.rel='noopener'; if(nl.pdfName) nb.download=nl.pdfName; }
+  else nb.addEventListener('click',e=>{e.preventDefault();alert('會訊 PDF 尚未上載（可於職員後台上載）');});
+
+  const A = (await KTStore.getActivities()) || window.KIDS_ACTIVITIES, S = window.KIDS_STATUS, C = window.KIDS_CAT_BADGE;
+  const LS='kt-kids-filters';
+  const st = Object.assign({who:'all',cat:'all',month:'all',open:false}, JSON.parse(localStorage.getItem(LS)||'{}'));
+  const grid = document.getElementById('grid'), count = document.getElementById('count');
+  const onlyOpen = document.getElementById('onlyOpen');
+
+  const statusHTML = s => `<span class="status ${S[s].cls}"><i class="fa-solid ${S[s].icon}"></i>${S[s].label}</span>`;
+
+  function syncPills(){
+    document.querySelectorAll('.pill').forEach(p=>p.setAttribute('aria-pressed', st[p.dataset.f]===p.dataset.v));
+    onlyOpen.checked = st.open;
+  }
+  function render(){
+    const list = A.filter(a =>
+      (st.who==='all' || a.ages.includes(st.who)) &&
+      (st.cat==='all' || a.cat===st.cat) &&
+      (st.month==='all' || a.month===st.month) &&
+      (!st.open || a.status==='open' || a.status==='few'));
+    count.textContent = `顯示 ${list.length} 個活動`;
+    grid.innerHTML = list.length ? list.map(a=>`
+      <button class="act ${a.status==='full'?'dim':''}" data-id="${a.id}" aria-label="${a.title}，${S[a.status].label}，查看詳情">
+        <div class="ph ${a.photoUrl?'has-img':''}" ${a.photoUrl?`style="background-image:url('${a.photoUrl}')"`:''}>活動相片<br>${a.title}</div>
+        <div class="bd">
+          <div class="top"><span class="badge ${C[a.cat]||'b-gray'}">${a.cat}</span>${statusHTML(a.status)}</div>
+          <h3>${a.title}</h3>
+          <dl>
+            <dt><i class="fa-solid fa-user"></i></dt><dd>${a.age}</dd>
+            <dt><i class="fa-regular fa-calendar"></i></dt><dd>${a.date}</dd>
+            <dt><i class="fa-regular fa-clock"></i></dt><dd>${a.time}</dd>
+          </dl>
+          <div class="ft"><b>${a.fee}</b><span class="more">詳情 <i class="fa-solid fa-arrow-right"></i></span></div>
+        </div>
+      </button>`).join('')
+      : `<div class="empty"><p style="margin:0 0 12px">暫時冇符合條件嘅活動。</p><button class="btn btn-ghost" id="reset">清除篩選</button></div>`;
+    document.getElementById('reset')?.addEventListener('click',()=>{Object.assign(st,{who:'all',cat:'all',month:'all',open:false});save();});
+  }
+  function save(){ localStorage.setItem(LS, JSON.stringify(st)); syncPills(); render(); }
+
+  document.querySelectorAll('.pill').forEach(p=>p.addEventListener('click',()=>{ st[p.dataset.f]=p.dataset.v; save(); }));
+  onlyOpen.addEventListener('change',()=>{ st.open=onlyOpen.checked; save(); });
+
+  // Drawer
+  const drawer=document.getElementById('drawer'), scrim=document.getElementById('scrim'), body=document.getElementById('dbody');
+  let lastFocus=null;
+  function open(id){
+    const a=A.find(x=>x.id===id); if(!a) return;
+    const pct = Math.round((a.quota-a.left)/a.quota*100);
+    let cta;
+    if(a.status==='open'||a.status==='few') cta = `<button class="btn btn-coral" data-act="form">網上預留名額</button><a class="btn btn-ghost" href="tel:23426156"><i class="fa-solid fa-phone"></i> 致電 2342 6156 報名</a>`;
+    else if(a.status==='wait') cta = `<button class="btn btn-ink" data-act="form">登記候補</button><p class="fine">有人退出時，職員會按候補次序致電通知。</p>`;
+    else if(a.status==='soon') cta = `<button class="btn btn-ghost" disabled style="opacity:.6;cursor:not-allowed"><i class="fa-solid fa-clock"></i> 報名日期稍後公佈</button>`;
+    else cta = `<button class="btn btn-ghost" disabled style="opacity:.6;cursor:not-allowed"><i class="fa-solid fa-ban"></i> 此活動已額滿</button><p class="fine">可留意下期《童心童玩》會訊，或<a href="#list" data-act="close">睇其他活動</a>。</p>`;
+    body.innerHTML = `
+      <div class="ph ${a.photoUrl?'has-img':''}" ${a.photoUrl?`style="background-image:url('${a.photoUrl}')"`:''}>真實活動相片<br>${a.title}</div>
+      <div class="in">
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="badge ${C[a.cat]||'b-gray'}">${a.cat}</span>${statusHTML(a.status)}</div>
+        <h2 id="d-title">${a.title}</h2>
+        <p style="margin:0;color:var(--ink-2)">${a.desc}</p>
+        <dl class="info">
+          <dt>對象</dt><dd>${a.who}</dd>
+          <dt>日期</dt><dd>${a.date}</dd>
+          <dt>時間</dt><dd>${a.time}</dd>
+          <dt>地點</dt><dd>${a.place}</dd>
+          <dt>費用</dt><dd>${a.fee}</dd>
+          <dt>名額</dt><dd>${a.quota} 人${a.status==='soon'?'':` · 尚餘 <b>${a.left}</b>`}
+            ${a.status==='soon'?'':`<div class="meter" style="margin-top:8px" role="img" aria-label="已報名 ${pct}%"><i style="width:${pct}%"></i></div>`}</dd>
+          <dt>編號</dt><dd>${a.id}</dd>
+        </dl>
+        <div class="cta" id="cta">${cta}</div>
+      </div>`;
+    drawer.classList.add('on'); scrim.classList.add('on'); drawer.setAttribute('aria-hidden','false');
+    lastFocus=document.activeElement; document.getElementById('dx').focus();
+    document.body.style.overflow='hidden';
+    body.querySelector('[data-act="form"]')?.addEventListener('click',()=>showForm(a));
+    body.querySelector('[data-act="close"]')?.addEventListener('click',close);
+  }
+  function showForm(a){
+    const wait = a.status==='wait';
+    document.getElementById('cta').innerHTML = `
+      <form class="form" id="f">
+        <label>小朋友姓名<input required autocomplete="off"></label>
+        <label>就讀年級<select required><option value="">請選擇</option><option>小一</option><option>小二</option><option>小三</option><option>小四</option><option>小五</option><option>小六</option><option>家長</option></select></label>
+        <label>家長聯絡電話<input required inputmode="tel" pattern="[0-9 ]{8,}" placeholder="例如 9123 4567"></label>
+        <label>會員編號（如有）<input placeholder="非會員可留空"></label>
+        <button class="btn ${wait?'btn-ink':'btn-coral'}" type="submit">${wait?'確認登記候補':'確認預留'}</button>
+        <p class="fine" style="margin:0">預留後請於 3 個工作天內到中心繳費。</p>
+      </form>`;
+    document.getElementById('f').addEventListener('submit',e=>{
+      e.preventDefault();
+      document.getElementById('cta').innerHTML = `<div class="ok"><i class="fa-solid fa-circle-check"></i> ${wait?'已登記候補':'已預留名額'}（${a.id}）。職員會於 2 個工作天內致電確認。<br><span style="font-weight:500">原型示範：未有真正提交資料。</span></div>`;
+    });
+  }
+  function close(){
+    drawer.classList.remove('on'); scrim.classList.remove('on'); drawer.setAttribute('aria-hidden','true');
+    document.body.style.overflow=''; lastFocus?.focus();
+  }
+  grid.addEventListener('click',e=>{ const c=e.target.closest('.act'); if(c) open(c.dataset.id); });
+  scrim.addEventListener('click',close);
+  document.getElementById('dx').addEventListener('click',close);
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape' && drawer.classList.contains('on')) close(); });
+
+  syncPills(); render();
+})();
+</script>
+</body>
+</html>

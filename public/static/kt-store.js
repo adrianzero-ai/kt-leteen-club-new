@@ -1,0 +1,61 @@
+// 觀塘樂Teen會 — 內容資料儲存（原型後台用）
+// 以瀏覽器 IndexedDB 儲存上載的圖片、會訊 PDF 及活動資料。
+// 正式上線時，把 get/set 換成伺服器 API 即可，前台頁面不用改。
+(function(){
+  const DB='kt-cms', ST='kv';
+  let dbp;
+  function db(){
+    if(!dbp) dbp = new Promise((res,rej)=>{
+      const r=indexedDB.open(DB,1);
+      r.onupgradeneeded=()=>r.result.createObjectStore(ST);
+      r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);
+    });
+    return dbp;
+  }
+  function tx(mode,fn){
+    return db().then(d=>new Promise((res,rej)=>{
+      const t=d.transaction(ST,mode), s=t.objectStore(ST); const q=fn(s);
+      t.oncomplete=()=>res(q&&q.result); t.onerror=()=>rej(t.error);
+    }));
+  }
+  const get=k=>tx('readonly',s=>s.get(k)).catch(()=>undefined);
+  const set=(k,v)=>tx('readwrite',s=>s.put(v,k));
+  const del=k=>tx('readwrite',s=>s.delete(k));
+  const keys=()=>tx('readonly',s=>s.getAllKeys());
+
+  const urls={};
+  function url(blob,k){ if(!blob) return null; if(urls[k]) URL.revokeObjectURL(urls[k]); return urls[k]=URL.createObjectURL(blob); }
+
+  // 前台：把 [data-cms-img="key"] 佔位換成已上載圖片
+  async function applyImages(root=document){
+    const els=[...root.querySelectorAll('[data-cms-img]')];
+    for(const el of els){
+      const k=el.dataset.cmsImg, b=await get(k);
+      if(b instanceof Blob){
+        const u=url(b,k);
+        el.classList.add('has-img');
+        el.style.backgroundImage=`url("${u}")`;
+        el.setAttribute('role','img');
+        if(!el.getAttribute('aria-label')) el.setAttribute('aria-label',el.textContent.trim());
+      }
+    }
+  }
+  // 會訊資料 {title, period, cover:Blob, pdf:Blob, pdfName, link}
+  async function getNewsletter(which){
+    const n=await get('nl.'+which)||{};
+    return {
+      title: n.title || (which==='kids'?'《童心童玩》':'《青嵐紙》YouTHINK'),
+      period: n.period || '2026年10月至2027年1月號',
+      coverUrl: n.cover instanceof Blob ? url(n.cover,'nlc.'+which) : null,
+      pdfUrl: n.pdf instanceof Blob ? url(n.pdf,'nlp.'+which) : (n.link||null),
+      pdfName: n.pdfName||''
+    };
+  }
+  async function getActivities(){
+    const list=await get('activities');
+    if(!Array.isArray(list)) return null;
+    for(const a of list){ if(a.photo instanceof Blob) a.photoUrl=url(a.photo,'act.'+a.id); }
+    return list;
+  }
+  window.KTStore={get,set,del,keys,applyImages,getNewsletter,getActivities};
+})();

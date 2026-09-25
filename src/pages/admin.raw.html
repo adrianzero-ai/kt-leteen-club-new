@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/static/favicon.png">
+<title>職員後台｜觀塘樂Teen會</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+<link rel="stylesheet" href="/static/kt-shared.css">
+<link rel="stylesheet" href="/static/admin.css">
+</head>
+<body>
+
+<!-- 登入 -->
+<div class="login" id="login">
+  <form class="login-card" id="loginForm">
+    <img src="/static/assets/logo.png" alt="樂Teen會@觀塘">
+    <h1>職員後台</h1>
+    <p>上載及更新網站內容</p>
+    <label>密碼<input type="password" id="pw" autocomplete="current-password" placeholder="原型示範密碼：kthtc" required></label>
+    <p class="err" id="pwErr" hidden>密碼不正確</p>
+    <button class="btn btn-ink" type="submit">登入</button>
+    <a href="/" class="back">← 返回網站</a>
+  </form>
+</div>
+
+<div class="shell" id="shell" hidden>
+  <aside class="side">
+    <a href="/" class="side-logo"><img src="/static/assets/logo.png" alt="樂Teen會@觀塘"></a>
+    <nav>
+      <button class="on" data-tab="images"><i class="fa-regular fa-image"></i> 圖片及插畫</button>
+      <button data-tab="news"><i class="fa-regular fa-newspaper"></i> 會訊</button>
+      <button data-tab="acts"><i class="fa-solid fa-list-check"></i> 童心童玩活動</button>
+      <button data-tab="backup"><i class="fa-solid fa-box-archive"></i> 備份及還原</button>
+    </nav>
+    <div class="side-foot">
+      <a href="/" target="_blank"><i class="fa-solid fa-arrow-up-right-from-square"></i> 預覽分流頁</a>
+      <a href="/kids" target="_blank"><i class="fa-solid fa-arrow-up-right-from-square"></i> 預覽童心童玩</a>
+      <button id="logout"><i class="fa-solid fa-right-from-bracket"></i> 登出</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="proto-note"><i class="fa-solid fa-circle-info"></i> 原型後台：資料只儲存在<b>此瀏覽器</b>，其他電腦看不到。正式上線需接駁伺服器，前台頁面不用改。</div>
+
+    <!-- 圖片 -->
+    <section class="tab" id="tab-images" data-screen-label="後台-圖片">
+      <header class="th"><h2>圖片及插畫</h2><p>上載後即時更新前台。建議 JPG／PNG，每張 5MB 以內。</p></header>
+      <div class="img-grid" id="imgGrid"></div>
+    </section>
+
+    <!-- 會訊 -->
+    <section class="tab" id="tab-news" hidden data-screen-label="後台-會訊">
+      <header class="th"><h2>會訊</h2><p>更新會訊名稱、期數、封面及 PDF。前台「下載會訊」按鈕會自動連到這裡上載的檔案。</p></header>
+      <div class="nl-grid" id="nlGrid"></div>
+    </section>
+
+    <!-- 活動 -->
+    <section class="tab" id="tab-acts" hidden data-screen-label="後台-活動">
+      <header class="th row">
+        <div><h2>童心童玩活動</h2><p>新增、修改活動資料及名額狀態，並上載真實活動相片。</p></div>
+        <button class="btn btn-coral" id="addAct"><i class="fa-solid fa-plus"></i> 新增活動</button>
+      </header>
+      <div class="table-wrap"><table class="acts" id="actTable">
+        <thead><tr><th>相片</th><th>活動</th><th>類別</th><th>月份</th><th>名額</th><th>狀態</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </section>
+
+    <!-- 備份 -->
+    <section class="tab" id="tab-backup" hidden data-screen-label="後台-備份">
+      <header class="th"><h2>備份及還原</h2><p>把所有上載內容匯出成一個檔案，可在另一部電腦匯入。</p></header>
+      <div class="panel-row">
+        <div class="panel"><h3>匯出備份</h3><p>包括圖片、會訊及活動資料。</p><button class="btn btn-ink" id="exportBtn"><i class="fa-solid fa-download"></i> 匯出 .json</button></div>
+        <div class="panel"><h3>匯入備份</h3><p>會覆蓋現有內容。</p><label class="btn btn-ghost"><i class="fa-solid fa-upload"></i> 選擇備份檔<input type="file" accept=".json,application/json" id="importFile" hidden></label></div>
+        <div class="panel danger"><h3>還原預設</h3><p>清除所有上載內容，回復示範資料。</p><button class="btn btn-ghost" id="resetAll"><i class="fa-solid fa-rotate-left"></i> 全部清除</button></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- 活動編輯 -->
+<div class="modal-bg" id="mBg" hidden></div>
+<form class="modal" id="actForm" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <header><h3 id="mTitle">編輯活動</h3><button type="button" class="x" data-close aria-label="關閉"><i class="fa-solid fa-xmark"></i></button></header>
+  <div class="mbody">
+    <div class="photo-pick">
+      <div class="ph" id="fPhoto">未有相片</div>
+      <label class="btn btn-ghost sm"><i class="fa-solid fa-camera"></i> 上載活動相片<input type="file" accept="image/*" id="fPhotoIn" hidden></label>
+      <button type="button" class="linkbtn" id="fPhotoDel" hidden>移除相片</button>
+      <p class="hint">請用真實活動相片，並已取得家長同意使用肖像。</p>
+    </div>
+    <div class="fields">
+      <label class="full">活動名稱<input name="title" required></label>
+      <label>類別<select name="cat"><option>興趣班</option><option>親子活動</option><option>學習支援</option><option>家長講座</option><option>小組</option><option>節日活動</option></select></label>
+      <label>月份<select name="month"><option>10月</option><option>11月</option><option>12月</option><option>1月</option></select></label>
+      <label>對象（顯示文字）<input name="age" placeholder="例：6–8 歲"></label>
+      <label>參加資格詳情<input name="who" placeholder="例：小一至小二學生"></label>
+      <fieldset class="full"><legend>篩選用參加者</legend>
+        <label class="ck"><input type="checkbox" name="ages" value="p1-2"> 小一至小二</label>
+        <label class="ck"><input type="checkbox" name="ages" value="p3-4"> 小三至小四</label>
+        <label class="ck"><input type="checkbox" name="ages" value="p5-6"> 小五至小六</label>
+        <label class="ck"><input type="checkbox" name="ages" value="parent"> 家長</label>
+      </fieldset>
+      <label>日期<input name="date"></label>
+      <label>時間<input name="time"></label>
+      <label>地點<input name="place"></label>
+      <label>費用<input name="fee"></label>
+      <label>總名額<input name="quota" type="number" min="1"></label>
+      <label>尚餘名額<input name="left" type="number" min="0"></label>
+      <label class="full">報名狀態<select name="status">
+        <option value="open">接受報名</option><option value="few">名額緊張</option><option value="wait">額滿 · 可候補</option><option value="full">已額滿</option><option value="soon">即將開放</option>
+      </select></label>
+      <label class="full">活動簡介<textarea name="desc" rows="3"></textarea></label>
+    </div>
+  </div>
+  <footer><button type="button" class="btn btn-ghost" data-close>取消</button><button class="btn btn-ink" type="submit">儲存</button></footer>
+</form>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="/static/kt-store.js"></script>
+<script src="/static/kids-data.js"></script>
+<script src="/static/admin.js"></script>
+</body>
+</html>

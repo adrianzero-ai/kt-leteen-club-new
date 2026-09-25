@@ -1,21 +1,71 @@
-```txt
-npm install
-npm run dev
-```
+# 觀塘樂Teen會 — 童心童玩（分流入口＋活動頁＋職員後台原型）
 
-```txt
-npm run deploy
-```
+## Project Overview
+- **名稱**：香港基督教服務處 觀塘樂Teen會 — 會員分流入口頁 + 童心童玩（兒童及家庭活動）+ 職員後台
+- **目標**：從 Genspark Design 交出的 HTML 高保真設計稿（`designer2-7145c993-9464-4b6a-a176-82b885a2f0f3`），在 Hono + Cloudflare Pages 專案中重新實作，做出可預覽的網站原型（含分流入口頁）。
+- **背景延續**：本專案延續舊專案 `44a99bad-e351-4e05-867b-c17f658a2626`（青嵐紙 YouTHINK 青年活動網站），本次新增「童心童玩」兒童及家庭活動線，並以分流入口頁銜接兩條活動線。
 
-[For generating/synchronizing types based on your Worker configuration run](https://developers.cloudflare.com/workers/wrangler/commands/#types):
+## 功能總覽
+1. **會員分流入口頁** `/`
+   - Hero + 兩個入口卡（童心童玩 / 青嵐紙 YouTHINK）
+   - 「唔肯定揀邊個？」身份提示 chips（小學生／家長／中學生／已畢業），按下後高亮建議卡並顯示提示文字
+   - 「記住我的選擇」checkbox → 存 `localStorage: kt-entry-choice`，下次載入自動高亮對應卡
+   - 會員方案（個人 $29 / 家庭 $60）說明區
+2. **童心童玩活動頁** `/kids`
+   - Hero、3 格快速資訊、篩選列（參加者／類別／月份／只顯示仲可以報名，sticky，存 `localStorage: kt-kids-filters`）
+   - 活動卡 grid（示範資料，來源 `kids-data.js`）、狀態圖例（接受報名／名額緊張／額滿可候補／已額滿／即將開放）
+   - 詳情抽屜（右側滑出）：依狀態顯示對應 CTA；預留名額／候補表單（純前端示範，未串接後端）
+   - 報名四步驟、會訊卡、報名須知
+3. **職員後台** `/admin`
+   - 登入（原型密碼寫死於前端 `admin.js`：`kthtc`，**上線前必須改為伺服器端驗證**）
+   - 分頁：圖片及插畫／會訊／童心童玩活動／備份及還原
+   - 資料層 `kt-store.js` 使用瀏覽器 **IndexedDB**，不同電腦不共享，**必須替換為真正的伺服器 API**
 
-```txt
-npm run cf-typegen
-```
+## URL / 路由
+| 路徑 | 說明 |
+|---|---|
+| `/` | 會員分流入口頁 |
+| `/kids` | 童心童玩 · 兒童及家庭活動頁 |
+| `/admin` | 職員後台（原型示範密碼：`kthtc`） |
+| `/童心童玩.html`、`/admin.html` | 301 轉址至 `/kids`、`/admin`（相容設計稿原檔名連結） |
+| `/static/*` | 靜態資源（CSS／JS／logo／favicon），不經 Worker 路由（見 `_routes.json` 排除規則） |
 
-Pass the `CloudflareBindings` as generics when instantiation `Hono`:
+青年活動入口卡連到現有網站（外部連結）：`https://14e1204a-5a66-48ec-bbde-62ea8383b260.vip.gensparksite.com/`
 
-```ts
-// src/index.ts
-const app = new Hono<{ Bindings: CloudflareBindings }>()
-```
+## 技術架構
+- **框架**：Hono（`src/index.tsx`），透過 Vite `?raw` 匯入三份設計稿還原的靜態 HTML 頁面（`src/pages/*.raw.html`），逐一調整資源路徑（`kt-shared.css`、各 JS、`assets/logo.png` → `/static/...`）與內部連結（`index.html`→`/`、`童心童玩.html`→`/kids`、`admin.html`→`/admin`）。
+- **部署平台**：Cloudflare Pages（Workers 執行環境）
+- **前端資源**：`public/static/` 下的 `kt-shared.css`、`admin.css`、`kt-shared.js`、`kt-store.js`、`kids-data.js`、`admin.js`、`assets/logo.png`、`favicon.png`
+- **資料模型（活動，示範資料 in `kids-data.js`）**：
+  ```
+  { id, title, cat, month, age, who, ages:['p1-2'|'p3-4'|'p5-6'|'parent'],
+    date, time, place, fee, quota:int, left:int,
+    status:'open'|'few'|'wait'|'full'|'soon', desc, photo?:image }
+  ```
+- **儲存服務（目前）**：瀏覽器 `localStorage`（篩選狀態、分流選擇）+ `IndexedDB`（後台上載的圖片／會訊／活動資料，原型示範用，`kt-store.js`）
+
+## 尚未實作 / 上線前必做（沿用設計稿 README 之上線清單）
+- [ ] 替換全部示範活動資料（`kids-data.js`）為中心確認之真實資料
+- [ ] 職員後台改為伺服器端登入及權限驗證（現時密碼寫死於前端，僅供原型演示）
+- [ ] 報名表單串接真正的後端 API（`POST /api/registrations`），並加入個人資料收集聲明（PICS）
+- [ ] 會訊 PDF 及圖片改用伺服器／雲端物件儲存（例如 Cloudflare R2），取代目前的瀏覽器 IndexedDB
+- [ ] 移除頁頂「網站原型」提示條
+- [ ] 建議 API：`GET/PUT /api/content/:key`、`GET/POST/PUT/DELETE /api/activities`、`POST /api/upload`、`POST /api/registrations`
+
+## 建議後續開發步驟
+1. 設計並建立 Cloudflare D1 資料表（`activities`、`newsletters`、`content_images`、`registrations`），取代 `kt-store.js` 的 IndexedDB 邏輯（前台呼叫的 `KTStore.getNewsletter / getActivities / applyImages` 介面維持不變，只需把內部實作換成 fetch API）。
+2. 職員後台登入改為伺服器端 session／JWT 驗證，密碼或帳號存於 Cloudflare 環境變數／KV，不再寫死於前端。
+3. 圖片與 PDF 上傳改接 Cloudflare R2（`POST /api/upload`），並在活動、會訊資料中存 R2 物件的公開 URL。
+4. 報名表單串接後端，儲存至 D1 並加入通知職員的機制（Email／Webhook）。
+5. 視需要加入 `/api/registrations` 的防重複送出與基本驗證（電話格式、必填欄位）。
+
+## 使用者導覽（原型示範）
+1. 開啟首頁 `/`，選擇「童心童玩」（兒童及家庭）或「青嵐紙 YouTHINK」（青年，外部連結）。
+2. 進入 `/kids` 後可用篩選列（參加者／類別／月份／只顯示可報名）快速找到活動，點卡片開啟右側詳情抽屜，示範「網上預留名額」或「登記候補」表單流程（純前端示範，未真正送出資料）。
+3. 職員可到 `/admin`（密碼 `kthtc`，僅原型示範）上載分流卡插畫、主視覺相片、會訊封面／PDF，及管理童心童玩活動列表（新增／編輯／刪除／改狀態），所有變更即時反映在前台頁面（僅限同一瀏覽器）。
+
+## Deployment
+- **平台**：Cloudflare Pages（Hono + Vite）
+- **狀態**：✅ 沙盒內以 PM2 + wrangler pages dev 運行於 port 3000（本地開發預覽）；正式部署需依 Cloudflare 專案設定執行 `wrangler pages deploy`
+- **技術棧**：Hono + TypeScript + Vite + Cloudflare Workers（Pages）
+- **最後更新**：2026-09-25

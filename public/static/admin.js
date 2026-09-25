@@ -1,0 +1,187 @@
+(function(){
+const $=id=>document.getElementById(id);
+const S=KTStore;
+const PASS='kthtc'; // 原型示範密碼，正式上線改用伺服器登入
+let tt; const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2200);};
+const MAX=5*1024*1024;
+
+/* ---------- 登入 ---------- */
+function enter(){ $('login').hidden=true; $('shell').hidden=false; init(); }
+$('loginForm').addEventListener('submit',e=>{e.preventDefault();
+  if($('pw').value===PASS){sessionStorage.setItem('kt-admin','1');enter();} else $('pwErr').hidden=false;});
+$('logout').addEventListener('click',()=>{sessionStorage.removeItem('kt-admin');location.reload();});
+
+/* ---------- 分頁 ---------- */
+document.querySelectorAll('.side nav button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.side nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.tab').forEach(t=>t.hidden=t.id!=='tab-'+b.dataset.tab);
+  localStorage.setItem('kt-admin-tab',b.dataset.tab);
+}));
+
+let inited=false;
+function init(){
+  if(inited) return; inited=true;
+  const tab=localStorage.getItem('kt-admin-tab'); if(tab) document.querySelector(`.side nav button[data-tab="${tab}"]`)?.click();
+  renderImages(); renderNews(); renderActs();
+}
+
+function setPh(el,blob,{contain}={}){
+  if(blob instanceof Blob){ el.classList.add('has-img'); if(contain) el.classList.add('contain'); el.style.backgroundImage=`url("${URL.createObjectURL(blob)}")`; }
+  else { el.classList.remove('has-img','contain'); el.style.backgroundImage=''; }
+}
+function okImg(f){ if(!f) return false; if(!f.type.startsWith('image/')){toast('請選擇圖片檔');return false;} if(f.size>MAX){toast('檔案超過 5MB，請先壓縮');return false;} return true; }
+function dropzone(el,cb){
+  el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('drag');});
+  el.addEventListener('dragleave',()=>el.classList.remove('drag'));
+  el.addEventListener('drop',e=>{e.preventDefault();el.classList.remove('drag');const f=e.dataTransfer.files[0];if(f)cb(f);});
+}
+
+/* ---------- 圖片 ---------- */
+const SLOTS=[
+  {k:'img.doorKids', name:'分流卡插畫 · 兒童及家庭', where:'分流入口頁 › 左卡', ratio:'16:9', cool:false},
+  {k:'img.doorYouth', name:'分流卡插畫 · 青年', where:'分流入口頁 › 右卡', ratio:'16:9', cool:true},
+  {k:'img.kidsHero', name:'童心童玩主視覺相片', where:'童心童玩頁 › 頂部大圖', ratio:'16:9', cool:false},
+];
+async function renderImages(){
+  const g=$('imgGrid'); g.innerHTML='';
+  for(const s of SLOTS){
+    const b=await S.get(s.k);
+    const el=document.createElement('div'); el.className='slot';
+    el.innerHTML=`<div class="ph ${s.cool?'cool':''}">拖放圖片到此，或按下方上載<br>建議比例 ${s.ratio}</div>
+      <div class="sb"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h3>${s.name}</h3>${b?'<span class="tag-ok">已上載</span>':'<span class="tag-no">使用佔位</span>'}</div>
+      <span class="where">顯示位置：${s.where}</span>
+      <div class="acts-row"><label class="btn btn-ghost sm"><i class="fa-solid fa-upload"></i> ${b?'更換':'上載'}圖片<input type="file" accept="image/*" hidden></label>
+      ${b?'<button class="linkbtn">移除</button>':''}</div></div>`;
+    const ph=el.querySelector('.ph'); setPh(ph,b);
+    const save=async f=>{ if(!okImg(f)) return; await S.set(s.k,f); toast('已更新：'+s.name); renderImages(); };
+    el.querySelector('input').addEventListener('change',e=>save(e.target.files[0]));
+    dropzone(ph,save);
+    el.querySelector('.linkbtn')?.addEventListener('click',async()=>{await S.del(s.k);toast('已移除');renderImages();});
+    g.appendChild(el);
+  }
+}
+
+/* ---------- 會訊 ---------- */
+const NL=[{w:'kids',label:'兒童及家庭',def:'《童心童玩》'},{w:'youth',label:'青年',def:'《青嵐紙》YouTHINK'}];
+async function renderNews(){
+  const g=$('nlGrid'); g.innerHTML='';
+  for(const n of NL){
+    const d=Object.assign({title:n.def,period:'2026年10月至2027年1月號'}, await S.get('nl.'+n.w)||{});
+    const el=document.createElement('div'); el.className='nlc';
+    el.innerHTML=`<div class="cov"><div class="ph">封面</div>
+        <label class="btn btn-ghost sm"><i class="fa-regular fa-image"></i> 封面<input type="file" accept="image/*" data-k="cover" hidden></label>
+        ${d.cover?'<button class="linkbtn" data-rm="cover">移除封面</button>':''}</div>
+      <div class="f"><h3>${n.label}會訊 ${d.pdf||d.link?'<span class="tag-ok">已有 PDF</span>':'<span class="tag-no">未有 PDF</span>'}</h3>
+        <label>會訊名稱<input data-f="title" value="${d.title}"></label>
+        <label>期數<input data-f="period" value="${d.period}"></label>
+        <div class="pdfbox"><div>${d.pdf?`<i class="fa-solid fa-file-pdf" style="color:#dc2626"></i> <span class="fn">${d.pdfName}</span> · ${(d.pdf.size/1024/1024).toFixed(1)}MB`:'拖放 PDF 到此'}</div>
+          <div class="acts-row"><label class="btn btn-ghost sm"><i class="fa-solid fa-upload"></i> ${d.pdf?'更換':'上載'} PDF<input type="file" accept="application/pdf" data-k="pdf" hidden></label>${d.pdf?'<button class="linkbtn" data-rm="pdf">移除</button>':''}</div></div>
+        <div class="or">或填寫外部連結（例如 Google Drive、機構網站）</div>
+        <input data-f="link" placeholder="https://…" value="${d.link||''}">
+        <div><button class="btn btn-ink sm" data-save><i class="fa-solid fa-check"></i> 儲存文字</button></div>
+      </div>`;
+    setPh(el.querySelector('.ph'),d.cover);
+    const key='nl.'+n.w;
+    const put=async patch=>{const cur=await S.get(key)||{};await S.set(key,Object.assign(cur,patch));renderNews();};
+    el.querySelectorAll('input[type=file]').forEach(i=>i.addEventListener('change',async e=>{
+      const f=e.target.files[0]; if(!f) return;
+      if(i.dataset.k==='cover'){ if(!okImg(f)) return; await put({cover:f}); toast('封面已更新'); }
+      else { if(f.type!=='application/pdf'){toast('請選擇 PDF 檔');return;} if(f.size>30*1024*1024){toast('PDF 超過 30MB');return;} await put({pdf:f,pdfName:f.name}); toast('會訊 PDF 已上載'); }
+    }));
+    dropzone(el.querySelector('.pdfbox'),async f=>{ if(f.type!=='application/pdf'){toast('請選擇 PDF 檔');return;} await put({pdf:f,pdfName:f.name}); toast('會訊 PDF 已上載'); });
+    el.querySelectorAll('[data-rm]').forEach(b=>b.addEventListener('click',async()=>{const cur=await S.get(key)||{};delete cur[b.dataset.rm];if(b.dataset.rm==='pdf')delete cur.pdfName;await S.set(key,cur);toast('已移除');renderNews();}));
+    el.querySelector('[data-save]').addEventListener('click',async()=>{
+      const p={}; el.querySelectorAll('[data-f]').forEach(i=>p[i.dataset.f]=i.value.trim());
+      if(p.link && !/^https?:\/\//.test(p.link)){toast('連結須以 http:// 或 https:// 開頭');return;}
+      await put(p); toast('已儲存');
+    });
+    g.appendChild(el);
+  }
+}
+
+/* ---------- 活動 ---------- */
+const ST={open:'接受報名',few:'名額緊張',wait:'額滿 · 可候補',full:'已額滿',soon:'即將開放'};
+async function loadActs(){ let l=await S.get('activities'); if(!Array.isArray(l)){ l=JSON.parse(JSON.stringify(window.KIDS_ACTIVITIES)); } return l; }
+const saveActs=l=>S.set('activities',l);
+async function renderActs(){
+  const l=await loadActs(); const tb=$('actTable').querySelector('tbody');
+  tb.innerHTML=l.map((a,i)=>`<tr>
+    <td><div class="ph thumb" data-i="${i}"></div></td>
+    <td class="t"><b>${a.title}</b><small>${a.id} · ${a.date||''}</small></td>
+    <td>${a.cat}</td><td>${a.month}</td><td>${a.status==='soon'?'—':(a.left+' / '+a.quota)}</td>
+    <td><select data-st="${i}" aria-label="狀態">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===a.status?'selected':''}>${v}</option>`).join('')}</select></td>
+    <td class="ops"><button class="icon-btn" data-ed="${i}" aria-label="編輯"><i class="fa-solid fa-pen"></i></button><button class="icon-btn del" data-del="${i}" aria-label="刪除"><i class="fa-regular fa-trash-can"></i></button></td>
+  </tr>`).join('');
+  tb.querySelectorAll('.thumb').forEach(t=>setPh(t,l[t.dataset.i].photo));
+  tb.querySelectorAll('[data-st]').forEach(s=>s.addEventListener('change',async()=>{const l=await loadActs();l[s.dataset.st].status=s.value;await saveActs(l);toast('狀態已更新');}));
+  tb.querySelectorAll('[data-ed]').forEach(b=>b.addEventListener('click',()=>openForm(+b.dataset.ed)));
+  tb.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',async()=>{const l=await loadActs();if(!confirm('刪除「'+l[b.dataset.del].title+'」？'))return;l.splice(b.dataset.del,1);await saveActs(l);toast('已刪除');renderActs();}));
+}
+let editing=null, pendingPhoto;
+const F=$('actForm');
+async function openForm(i){
+  const l=await loadActs();
+  const blank={id:'K'+String(l.length+1).padStart(2,'0'),title:'',cat:'興趣班',month:'10月',age:'',who:'',ages:[],date:'',time:'',place:'觀塘樂Teen會',fee:'',quota:10,left:10,status:'soon',desc:''};
+  const a = i==null ? blank : l[i];
+  editing=i; pendingPhoto=a.photo;
+  $('mTitle').textContent = i==null?'新增活動':'編輯活動 · '+a.id;
+  for(const el of F.elements){
+    if(!el.name) continue;
+    if(el.name==='ages') el.checked=(a.ages||[]).includes(el.value);
+    else el.value = a[el.name] ?? '';
+  }
+  updPhoto();
+  F.hidden=false; $('mBg').hidden=false; F.elements.title.focus();
+}
+function updPhoto(){ setPh($('fPhoto'),pendingPhoto); $('fPhotoDel').hidden=!(pendingPhoto instanceof Blob); }
+$('fPhotoIn').addEventListener('change',e=>{const f=e.target.files[0]; if(okImg(f)){pendingPhoto=f;updPhoto();} e.target.value='';});
+dropzone($('fPhoto'),f=>{if(okImg(f)){pendingPhoto=f;updPhoto();}});
+$('fPhotoDel').addEventListener('click',()=>{pendingPhoto=undefined;updPhoto();});
+const closeForm=()=>{F.hidden=true;$('mBg').hidden=true;};
+F.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeForm));
+$('mBg').addEventListener('click',closeForm);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!F.hidden)closeForm();});
+F.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const l=await loadActs();
+  const base = editing==null ? {id:'K'+Date.now().toString().slice(-4)} : l[editing];
+  const a=Object.assign({},base);
+  for(const el of F.elements){ if(!el.name||el.name==='ages') continue; a[el.name]=el.type==='number'?+el.value:el.value.trim(); }
+  a.ages=[...F.querySelectorAll('input[name=ages]:checked')].map(x=>x.value);
+  if(!a.ages.length){toast('請最少選一個篩選用參加者');return;}
+  if(a.left>a.quota){toast('尚餘名額不可多於總名額');return;}
+  if(pendingPhoto instanceof Blob) a.photo=pendingPhoto; else delete a.photo;
+  delete a.photoUrl;
+  if(editing==null) l.push(a); else l[editing]=a;
+  await saveActs(l); closeForm(); toast('已儲存「'+a.title+'」'); renderActs();
+});
+$('addAct').addEventListener('click',()=>openForm(null));
+
+/* ---------- 備份 ---------- */
+const b64=blob=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(blob);});
+const unb64=async s=>(await fetch(s)).blob();
+async function pack(v){ if(v instanceof Blob) return {__blob:await b64(v)}; if(Array.isArray(v)) return Promise.all(v.map(pack)); if(v&&typeof v==='object'){const o={};for(const k in v)o[k]=await pack(v[k]);return o;} return v; }
+async function unpack(v){ if(v&&v.__blob) return unb64(v.__blob); if(Array.isArray(v)) return Promise.all(v.map(unpack)); if(v&&typeof v==='object'){const o={};for(const k in v)o[k]=await unpack(v[k]);return o;} return v; }
+$('exportBtn').addEventListener('click',async()=>{
+  const out={};for(const k of await S.keys()) out[k]=await pack(await S.get(k));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({kt:1,data:out})],{type:'application/json'}));
+  a.download='觀塘樂Teen會-網站內容備份.json';a.click();toast('已匯出');
+});
+$('importFile').addEventListener('change',async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  try{ const j=JSON.parse(await f.text()); if(!j.kt) throw 0;
+    if(!confirm('匯入會覆蓋現有內容，確定？')) return;
+    for(const k of await S.keys()) await S.del(k);
+    for(const k in j.data) await S.set(k,await unpack(j.data[k]));
+    toast('已匯入'); renderImages(); renderNews(); renderActs();
+  }catch{ toast('檔案格式不正確'); }
+  e.target.value='';
+});
+$('resetAll').addEventListener('click',async()=>{
+  if(!confirm('清除所有上載內容，回復示範資料？')) return;
+  for(const k of await S.keys()) await S.del(k);
+  toast('已還原預設'); renderImages(); renderNews(); renderActs();
+});
+
+if(sessionStorage.getItem('kt-admin')==='1') enter();
+})();
