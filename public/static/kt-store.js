@@ -97,7 +97,13 @@
     const v = await get('hero.headline');
     return (v && String(v).trim()) || '';
   }
-  window.KTStore={get,set,del,keys,applyImages,getNewsletter,getActivities,getGallery,getTopics,getMapEmbedUrl,getKidsPeriod,getHeroSeason,getHeroHeadline};
+  // 童心童玩「點樣報名／立即報名」區塊用嘅 Microsoft Forms 報名表連結。
+  // 全部活動共用同一個連結，唔再需要為每個活動個別上載；留空時前台顯示「報名表尚未上載」。
+  async function getFormUrl(){
+    const v = await get('kids.formUrl');
+    return (v && String(v).trim()) || '';
+  }
+  window.KTStore={get,set,del,keys,applyImages,getNewsletter,getActivities,getGallery,getTopics,getMapEmbedUrl,getKidsPeriod,getHeroSeason,getHeroHeadline,getFormUrl};
   window.KT_MAP_DEFAULT_ADDR = MAP_DEFAULT_ADDR;
   window.KT_KIDS_PERIOD_DEFAULT = KIDS_PERIOD_DEFAULT;
   window.KT_HERO_SEASON_DEFAULT = HERO_SEASON_DEFAULT;
