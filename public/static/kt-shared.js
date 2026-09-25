@@ -2,11 +2,16 @@
 (function(){
   const page = document.body.dataset.page || '';
   const YOUTH_URL = 'https://14e1204a-5a66-48ec-bbde-62ea8383b260.vip.gensparksite.com/';
+  // 「會員制度」按目前所在頁面連到啱嘅會員資訊，避免童心童玩（兒童及家庭）
+  // 用戶因為連去青嵐紙（青年）網站嘅會員頁而混淆、誤交青年活動報名表
+  const MEMBER_LINK = page === 'kids'
+    ? ['/kids#membership', false]                          // 童心童玩頁 → 頁內自己嘅「會員優惠」區塊
+    : [YOUTH_URL+'about.html#membership', true];           // 其他頁（分流入口等）→ 沿用青嵐紙會員頁
   const nav = [
     ['/','選擇活動','entry'],
     ['/kids','童心童玩 · 兒童及家庭','kids'],
     [YOUTH_URL,'青嵐紙 · 青年活動','youth'],
-    [YOUTH_URL+'about.html#membership','會員制度','member'],
+    [MEMBER_LINK[0],'會員制度','member',MEMBER_LINK[1]],
   ];
   const hdr = document.getElementById('hdr');
   if (hdr) {
@@ -18,7 +23,7 @@
       </a>
       <button class="nav-toggle" aria-label="開啟選單" aria-expanded="false" onclick="const n=document.querySelector('.nav');n.classList.toggle('open');this.setAttribute('aria-expanded',n.classList.contains('open'))"><i class="fa-solid fa-bars"></i></button>
       <nav class="nav" aria-label="主選單">
-        ${nav.map(([h,t,k])=>`<a href="${h}" ${h.startsWith('http')?'target="_blank" rel="noopener"':''} class="${k===page?'on':''}">${t}</a>`).join('')}
+        ${nav.map(([h,t,k,ext])=>`<a href="${h}" ${(ext??h.startsWith('http'))?'target="_blank" rel="noopener"':''} class="${k===page?'on':''}">${t}</a>`).join('')}
       </nav>
     </div></header>`;
   }
