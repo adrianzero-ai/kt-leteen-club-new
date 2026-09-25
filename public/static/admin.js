@@ -49,6 +49,9 @@ const SLOTS=[
   {k:'img.doorYouth', name:'分流卡插畫 · 青年', where:'分流入口頁 › 右卡', ratio:'16:9', cool:true},
   {k:'img.kidsHero', name:'童心童玩主視覺相片', where:'童心童玩頁 › 頂部大圖', ratio:'16:9', cool:false},
   {k:'img.youthHero', name:'青嵐紙活動相片（青少年）', where:'分流入口頁 › 輪播第③張', ratio:'4:3', cool:true},
+  {k:'img.kidsSlide1', name:'童心童玩活動相片 1（親子，大圖）', where:'分流入口頁 › 輪播第②張 › 左大圖', ratio:'1:1', cool:false},
+  {k:'img.kidsSlide2', name:'童心童玩活動相片 2', where:'分流入口頁 › 輪播第②張 › 右上圖', ratio:'1:1', cool:false},
+  {k:'img.kidsSlide3', name:'童心童玩活動相片 3', where:'分流入口頁 › 輪播第②張 › 右下圖', ratio:'1:1', cool:false},
 ];
 /* ---------- 童心童玩活動期間 ---------- */
 async function renderKidsPeriod(){

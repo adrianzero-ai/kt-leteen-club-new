@@ -220,18 +220,6 @@ p{margin:0;text-wrap:pretty}
 .remember{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink-2);margin-top:auto;padding-top:10px;border-top:1px dashed var(--line);cursor:pointer}
 .remember input{width:18px;height:18px;accent-color:var(--ink)}
 
-/* ---------- 吉祥物 ---------- */
-.friends{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.fr{border-radius:22px;padding:22px;display:flex;gap:18px;align-items:center;transition:transform .2s}
-.fr:hover{transform:translateY(-4px)}
-.fr:hover img{transform:rotate(-5deg) scale(1.05)}
-.fr img{width:120px;height:110px;object-fit:contain;flex:none;transition:transform .25s}
-.fr h3{font-size:22px;font-weight:900;margin-bottom:4px}
-.fr p{font-size:14px;color:var(--ink-2)}
-.fr b{color:var(--ink)}
-.f-teal{background:var(--teal-lt)}.f-purple{background:var(--purple-lt)}.f-coral{background:var(--coral-lt)}
-@media (max-width:1100px){.friends{grid-template-columns:1fr}}
-
 /* ---------- 會員＋會訊 ---------- */
 .duo{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}
 .box{background:#fff;border:1px solid var(--line);border-radius:22px;padding:24px}
@@ -361,9 +349,9 @@ p{margin:0;text-wrap:pretty}
           <a class="btn btn-w" href="/kids">進入童心童玩 <i class="fa-solid fa-arrow-right"></i></a>
         </div>
         <div class="pics">
-          <div class="ph" style="--r:-2deg">活動相片<br>（親子）</div>
-          <div class="ph" style="--r:2deg">活動相片</div>
-          <div class="ph" style="--r:-1deg">活動相片</div>
+          <div class="ph" style="--r:-2deg" data-cms-img="img.kidsSlide1">活動相片<br>（親子）</div>
+          <div class="ph" style="--r:2deg" data-cms-img="img.kidsSlide2">活動相片</div>
+          <div class="ph" style="--r:-1deg" data-cms-img="img.kidsSlide3">活動相片</div>
         </div>
       </article>
       <article class="slide s3" aria-label="青嵐紙 YouTHINK">
@@ -439,18 +427,8 @@ p{margin:0;text-wrap:pretty}
       </div>
     </section>
 
-    <!-- 吉祥物 -->
-    <section class="sec" id="friends" data-screen-label="04 社區小夥伴">
-      <div class="sec-h"><h2><span class="n">02</span>認識我哋嘅社區小夥伴</h2><p>三位吉祥物都係從觀塘社區地標中誕生</p></div>
-      <div class="friends">
-        <div class="fr f-teal"><img src="/static/mascots/mascot-mountain.png" alt=""><div><h3>山山</h3><p>靈感來自<b>大上托山頂</b>同花崗岩嘅顏色，穩重又親切，代表社區嘅靠山。</p></div></div>
-        <div class="fr f-purple"><img src="/static/mascots/mascot-bridge.png" alt=""><div><h3>橋橋</h3><p>參考<b>安達邨與安泰邨</b>之間落山嘅天橋，雙胞胎造型代表連繫社區、彼此守望。</p></div></div>
-        <div class="fr f-coral"><img src="/static/mascots/mascot-stone.png" alt=""><div><h3>石石</h3><p>參考社區入口嘅<b>石獅子</b>，圓渾憨厚，守護每一位嚟中心玩耍嘅小朋友。</p></div></div>
-      </div>
-    </section>
-
     <!-- 會員＋會訊 -->
-    <section class="sec" data-screen-label="05 會員及會訊">
+    <section class="sec" data-screen-label="04 會員及會訊">
       <div class="duo">
         <div class="box member" id="member">
           <div>
