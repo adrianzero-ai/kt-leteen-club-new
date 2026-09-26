@@ -99,9 +99,14 @@
       </header>
       <p class="hint">匯入格式：Word 文件內以表格列出每個活動，欄位包括「活動編號／活動名稱／Activity Name／活動簡介／日期／時間／活動地點／集散地點／內容／對象／名額／收費（會員／非會員／優惠）／負責社工／備註」，每個表格視為一個活動（可參考中心現有活動資料表格格式）。匯入後狀態預設為「即將開放」，請檢查並調整月份、類別及狀態。</p>
       <div class="table-wrap"><table class="acts" id="actTable">
-        <thead><tr><th>相片</th><th>活動</th><th>類別</th><th>月份</th><th>名額</th><th>狀態</th><th></th></tr></thead>
+        <thead><tr><th><input type="checkbox" id="actSelAll" title="全選／取消全選" checked></th><th>相片</th><th>活動</th><th>類別</th><th>月份</th><th>名額</th><th>狀態</th><th></th></tr></thead>
         <tbody></tbody>
       </table></div>
+      <div class="export-bar">
+        <span id="actSelCount" class="hint" style="margin:0">已選 0 個活動</span>
+        <button class="btn btn-ink" id="exportPrint"><i class="fa-solid fa-print"></i> 匯出可列印通訊</button>
+      </div>
+      <p class="hint">會將已勾選嘅活動（連同已上載相片）產生一份可直接列印／儲存成 PDF 嘅版面，每個活動一頁，方便製作實體通訊；未上載相片嘅活動會顯示「未有相片」佔位方格。</p>
     </section>
 
     <!-- 活動回顧 -->

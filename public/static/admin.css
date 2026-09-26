@@ -93,6 +93,8 @@ table.acts{width:100%;border-collapse:collapse;font-size:15px}
 .acts .t small{color:var(--ink-3)}
 .acts select{min-height:38px;padding:4px 10px;font-size:14px;width:auto}
 .acts .ops{white-space:nowrap;text-align:right}
+.acts input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--teal)}
+.export-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:14px;padding:14px 18px;background:#fff;border:1px solid var(--line);border-radius:var(--r-md)}
 .icon-btn{all:unset;cursor:pointer;width:38px;height:38px;display:inline-grid;place-items:center;border-radius:10px;color:var(--ink-2)}
 .icon-btn:hover{background:#f6f3ee;color:var(--ink)}
 .icon-btn.del:hover{color:#b91c1c;background:#fee2e2}

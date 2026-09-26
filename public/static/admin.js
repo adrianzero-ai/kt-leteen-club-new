@@ -181,9 +181,13 @@ async function renderNews(){
 const ST={open:'接受報名',few:'名額緊張',wait:'額滿 · 可候補',full:'已額滿',soon:'即將開放'};
 async function loadActs(){ let l=await S.get('activities'); if(!Array.isArray(l)){ l=JSON.parse(JSON.stringify(window.KIDS_ACTIVITIES)); } return l; }
 const saveActs=l=>S.set('activities',l);
+let actSel=new Set(), actSelInited=false;
 async function renderActs(){
   const l=await loadActs(); const tb=$('actTable').querySelector('tbody');
+  actSel = new Set([...actSel].filter(id=>l.some(a=>a.id===id)));
+  if(!actSelInited){ l.forEach(a=>actSel.add(a.id)); actSelInited=true; } // 首次載入預設全選，方便直接匯出全部活動
   tb.innerHTML=l.map((a,i)=>`<tr>
+    <td><input type="checkbox" data-sel="${a.id}" ${actSel.has(a.id)?'checked':''} aria-label="選取「${a.title}」作匯出"></td>
     <td><div class="ph thumb" data-i="${i}"></div></td>
     <td class="t"><b>${a.title}</b><small>${a.id} · ${a.date||''}</small></td>
     <td>${a.cat}</td><td>${a.month}</td><td>${a.status==='soon'?'—':(a.left+' / '+a.quota)}</td>
@@ -194,7 +198,19 @@ async function renderActs(){
   tb.querySelectorAll('[data-st]').forEach(s=>s.addEventListener('change',async()=>{const l=await loadActs();l[s.dataset.st].status=s.value;await saveActs(l);toast('狀態已更新');}));
   tb.querySelectorAll('[data-ed]').forEach(b=>b.addEventListener('click',()=>openForm(+b.dataset.ed)));
   tb.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',async()=>{const l=await loadActs();if(!confirm('刪除「'+l[b.dataset.del].title+'」？'))return;l.splice(b.dataset.del,1);await saveActs(l);toast('已刪除');renderActs();}));
+  tb.querySelectorAll('[data-sel]').forEach(cb=>cb.addEventListener('change',()=>{
+    if(cb.checked) actSel.add(cb.dataset.sel); else actSel.delete(cb.dataset.sel);
+    updSelCount();
+  }));
+  $('actSelAll').checked = l.length>0 && actSel.size===l.length;
+  updSelCount();
 }
+function updSelCount(){ $('actSelCount').textContent = `已選 ${actSel.size} 個活動`; }
+$('actSelAll').addEventListener('change',async e=>{
+  const l=await loadActs();
+  if(e.target.checked) l.forEach(a=>actSel.add(a.id)); else actSel.clear();
+  renderActs();
+});
 let editing=null, pendingPhoto;
 const F=$('actForm');
 async function openForm(i){
@@ -237,7 +253,7 @@ F.addEventListener('submit',async e=>{
   }
   if(pendingPhoto instanceof Blob) a.photo=pendingPhoto; else delete a.photo;
   delete a.photoUrl;
-  if(editing==null) l.push(a); else l[editing]=a;
+  if(editing==null){ l.push(a); actSel.add(a.id); } else l[editing]=a;
   await saveActs(l); closeForm(); toast('已儲存「'+a.title+'」'); renderActs();
 });
 $('addAct').addEventListener('click',()=>openForm(null));
@@ -338,7 +354,7 @@ $('importActsDocx').addEventListener('change', async e=>{
     if(!confirm(`喺檔案中搵到 ${parsed.length} 個活動，是否加入活動列表？（可匯入後再逐個檢查、編輯）`)) return;
     const l = await loadActs();
     let n = l.length;
-    for(const a of parsed){ n++; a.id='K'+String(n).padStart(2,'0'); l.push(a); }
+    for(const a of parsed){ n++; a.id='K'+String(n).padStart(2,'0'); l.push(a); actSel.add(a.id); }
     await saveActs(l);
     toast(`已匯入 ${parsed.length} 個活動，請檢查並補充相片／狀態`);
     renderActs();
@@ -422,6 +438,85 @@ $('addTopic').addEventListener('click',async()=>{
   const l=await loadTopics(); l.push({id:'T'+Date.now().toString().slice(-4),title:'',body:''});
   await saveTopics(l); toast('已新增，請填寫內容'); renderTopics();
 });
+
+/* ---------- 匯出可列印通訊 ---------- */
+// 將已選取嘅活動（連同相片）產生一份可直接列印／儲存 PDF 嘅版面，每個活動一頁，
+// 排版參考中心慣用嘅活動資料表格（相片＋雙語名稱＋簡介＋內容＋日期時間地點等資料表）。
+function esc(s){ return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function nl2br(s){ return esc(s).replace(/\n/g,'<br>'); }
+function actPrintPage(a, photoSrc){
+  const feeRows = (a.feeMember||a.feeNonMember||a.feeDiscount) ? `
+    <tr><th>收費</th><td>
+      <div class="pp-fee">
+        ${a.feeMember?`<div class="pp-fee-c"><b>${esc(a.feeMember)}</b><span>會員</span></div>`:''}
+        ${a.feeNonMember?`<div class="pp-fee-c"><b>${esc(a.feeNonMember)}</b><span>非會員</span></div>`:''}
+        ${a.feeDiscount?`<div class="pp-fee-c"><b>${esc(a.feeDiscount)}</b><span>${esc(a.feeDiscountLabel||'優惠')}</span></div>`:''}
+      </div>
+      ${a.feeNote?`<div class="pp-fee-note">${esc(a.feeNote)}</div>`:''}
+    </td></tr>` : `<tr><th>收費</th><td>${esc(a.fee||'')}</td></tr>`;
+  return `
+  <section class="pp-page">
+    <div class="pp-photo ${photoSrc?'':'pp-photo-empty'}" ${photoSrc?`style="background-image:url('${photoSrc}')"`:''}>${photoSrc?'':'未有相片'}</div>
+    <h1 class="pp-title">${esc(a.title)}${a.titleEn?`<span class="pp-titleen">${esc(a.titleEn)}</span>`:''}</h1>
+    ${a.desc?`<p class="pp-desc">${nl2br(a.desc)}</p>`:''}
+    <table class="pp-table">
+      ${a.actNo?`<tr><th>活動編號</th><td>${esc(a.actNo)}</td></tr>`:''}
+      <tr><th>日期</th><td>${esc(a.date)}</td></tr>
+      <tr><th>時間</th><td>${esc(a.time)}</td></tr>
+      <tr><th>活動地點</th><td>${esc(a.place)}</td></tr>
+      ${a.meetPlace && a.meetPlace!==a.place?`<tr><th>集散地點</th><td>${esc(a.meetPlace)}</td></tr>`:''}
+      ${a.content?`<tr><th>內容</th><td>${nl2br(a.content)}</td></tr>`:''}
+      <tr><th>對象</th><td>${esc(a.who||a.age)}</td></tr>
+      <tr><th>名額</th><td>${esc(a.quota)} 名</td></tr>
+      ${feeRows}
+      ${a.staff?`<tr><th>負責社工</th><td>${esc(a.staff)}</td></tr>`:''}
+      ${a.note?`<tr><th>備註</th><td>${nl2br(a.note)}</td></tr>`:''}
+    </table>
+  </section>`;
+}
+async function exportActivitiesPrint(){
+  const l = await loadActs();
+  const list = l.filter(a=>actSel.has(a.id));
+  if(!list.length){ toast('請先勾選最少一個活動'); return; }
+  const pages=[];
+  for(const a of list){
+    const photoSrc = a.photo instanceof Blob ? await b64(a.photo) : '';
+    pages.push(actPrintPage(a, photoSrc));
+  }
+  const html = `<!DOCTYPE html><html lang="zh-Hant-HK"><head><meta charset="UTF-8">
+<title>童心童玩活動通訊 · 列印版</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  @page{ size:A4; margin:14mm; }
+  *{box-sizing:border-box}
+  body{font-family:'Noto Sans TC',sans-serif;color:#1f2937;margin:0;background:#f6f3ee}
+  .pp-page{background:#fff;max-width:720px;margin:0 auto 24px;padding:28px;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.12);page-break-after:always}
+  .pp-page:last-child{page-break-after:auto}
+  .pp-photo{width:100%;aspect-ratio:16/9;border-radius:10px;background-size:cover;background-position:center;background-color:#f3f0e8;display:flex;align-items:center;justify-content:center;color:#9ca3af;font-weight:700;margin-bottom:18px}
+  .pp-photo-empty{border:2px dashed #d6d0c2}
+  .pp-title{font-size:26px;font-weight:900;margin:0 0 4px;line-height:1.3}
+  .pp-titleen{display:block;font-size:15px;font-weight:600;color:#6b7280;font-style:italic;margin-top:4px}
+  .pp-desc{margin:0 0 16px;font-size:14px;line-height:1.7;color:#374151}
+  .pp-table{width:100%;border-collapse:collapse;font-size:14px}
+  .pp-table th,.pp-table td{border:1px solid #e5e0d4;padding:9px 12px;text-align:left;vertical-align:top}
+  .pp-table th{width:110px;background:#faf7f0;font-weight:700;color:#57534e;white-space:nowrap}
+  .pp-table td{white-space:pre-line}
+  .pp-fee{display:flex;gap:16px;flex-wrap:wrap}
+  .pp-fee-c b{display:block;font-size:18px;color:#b45309}
+  .pp-fee-c span{font-size:12px;color:#6b7280}
+  .pp-fee-note{margin-top:6px;font-size:12px;color:#6b7280}
+  @media print{ body{background:#fff} .pp-page{box-shadow:none;margin:0;border-radius:0;max-width:none} }
+</style></head><body>
+${pages.join('\n')}
+</body></html>`;
+  const w = window.open('', '_blank');
+  if(!w){ toast('瀏覽器阻止咗開新分頁，請允許彈出視窗後再試'); return; }
+  w.document.open(); w.document.write(html); w.document.close();
+  w.onload = ()=>{ w.focus(); w.print(); };
+  // 部分瀏覽器 onload 唔會再觸發（document.write 後），加一個備用計時器
+  setTimeout(()=>{ try{ w.focus(); w.print(); }catch(_){} }, 400);
+}
+$('exportPrint').addEventListener('click', exportActivitiesPrint);
 
 /* ---------- 備份 ---------- */
 const b64=blob=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(blob);});
