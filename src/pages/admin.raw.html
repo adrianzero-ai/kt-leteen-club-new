@@ -91,9 +91,13 @@
     <!-- 活動 -->
     <section class="tab" id="tab-acts" hidden data-screen-label="後台-活動">
       <header class="th row">
-        <div><h2>童心童玩活動</h2><p>新增、修改活動資料及名額狀態，並上載真實活動相片。</p></div>
-        <button class="btn btn-coral" id="addAct"><i class="fa-solid fa-plus"></i> 新增活動</button>
+        <div><h2>童心童玩活動</h2><p>新增、修改活動資料及名額狀態，並上載真實活動相片。可手動新增，或直接匯入活動資料表格（.docx）。</p></div>
+        <div class="acts-row" style="flex-wrap:wrap">
+          <label class="btn btn-ghost" id="importActsBtn"><i class="fa-solid fa-file-word"></i> 匯入活動資料（.docx）<input type="file" accept=".docx" id="importActsDocx" hidden></label>
+          <button class="btn btn-coral" id="addAct"><i class="fa-solid fa-plus"></i> 新增活動</button>
+        </div>
       </header>
+      <p class="hint">匯入格式：Word 文件內以表格列出每個活動，欄位包括「活動編號／活動名稱／Activity Name／活動簡介／日期／時間／活動地點／集散地點／內容／對象／名額／收費（會員／非會員／優惠）／負責社工／備註」，每個表格視為一個活動（可參考中心現有活動資料表格格式）。匯入後狀態預設為「即將開放」，請檢查並調整月份、類別及狀態。</p>
       <div class="table-wrap"><table class="acts" id="actTable">
         <thead><tr><th>相片</th><th>活動</th><th>類別</th><th>月份</th><th>名額</th><th>狀態</th><th></th></tr></thead>
         <tbody></tbody>
@@ -142,27 +146,40 @@
       <p class="hint">請用真實活動相片，並已取得家長同意使用肖像。</p>
     </div>
     <div class="fields">
-      <label class="full">活動名稱<input name="title" required></label>
+      <label>活動編號<input name="actNo" placeholder="例：SP-01（可留空）"></label>
       <label>類別<select name="cat"><option>興趣班</option><option>親子活動</option><option>學習支援</option><option>家長講座</option><option>小組</option><option>節日活動</option></select></label>
-      <label>月份<select name="month"><option>10月</option><option>11月</option><option>12月</option><option>1月</option></select></label>
+      <label class="full">活動名稱（中文）<input name="title" required placeholder="例：排球魂之勇氣與汗水系列"></label>
+      <label class="full">Activity Name（英文，選填）<input name="titleEn" placeholder="例：Volleyball and courage"></label>
+      <label>月份（用於後台列表顯示，例：7-8月）<input name="month" placeholder="例：10月"></label>
       <label>對象（顯示文字）<input name="age" placeholder="例：6–8 歲"></label>
-      <label>參加資格詳情<input name="who" placeholder="例：小一至小二學生"></label>
+      <label class="full">對象詳情（例：9-12歲兒童）<input name="who" placeholder="例：小一至小二學生"></label>
       <fieldset class="full"><legend>篩選用參加者</legend>
         <label class="ck"><input type="checkbox" name="ages" value="p1-2"> 小一至小二</label>
         <label class="ck"><input type="checkbox" name="ages" value="p3-4"> 小三至小四</label>
         <label class="ck"><input type="checkbox" name="ages" value="p5-6"> 小五至小六</label>
         <label class="ck"><input type="checkbox" name="ages" value="parent"> 家長</label>
       </fieldset>
-      <label>日期<input name="date"></label>
-      <label>時間<input name="time"></label>
-      <label>地點<input name="place"></label>
-      <label>費用<input name="fee"></label>
+      <label>日期<input name="date" placeholder="例：24/7-14/8/2026（逢星期五）(4節)"></label>
+      <label>時間<input name="time" placeholder="例：下午2:30–下午5:30"></label>
+      <label>活動地點<input name="place" placeholder="例：安達邨辦事處（安達邨孝達樓地下）"></label>
+      <label>集散地點（如與活動地點不同，選填）<input name="meetPlace" placeholder="與活動地點相同可留空"></label>
+      <label class="full">內容（可分行，例：1. 學習溜冰基本功）<textarea name="content" rows="2" placeholder="活動內容重點，支援換行"></textarea></label>
+      <label class="full">活動簡介<textarea name="desc" rows="3"></textarea></label>
       <label>總名額<input name="quota" type="number" min="1"></label>
       <label>尚餘名額<input name="left" type="number" min="0"></label>
       <label class="full">報名狀態<select name="status">
         <option value="open">接受報名</option><option value="few">名額緊張</option><option value="wait">額滿 · 可候補</option><option value="full">已額滿</option><option value="soon">即將開放</option>
       </select></label>
-      <label class="full">活動簡介<textarea name="desc" rows="3"></textarea></label>
+      <fieldset class="full"><legend>收費（如按會員／非會員／優惠分開，請分別填寫；否則只填「費用（顯示文字）」）</legend>
+        <label>會員價<input name="feeMember" placeholder="例：$200"></label>
+        <label>非會員價<input name="feeNonMember" placeholder="例：$250"></label>
+        <label>優惠標籤<input name="feeDiscountLabel" placeholder="例：優惠 / 早鳥"></label>
+        <label>優惠價<input name="feeDiscount" placeholder="例：$160"></label>
+        <label>收費備註（例：每位計）<input name="feeNote" placeholder="例：每位計"></label>
+        <label class="full">費用（顯示文字，如上面留空會自動組合；亦可自行填寫覆蓋）<input name="fee" placeholder="例：會員 $200／非會員 $250"></label>
+      </fieldset>
+      <label>負責社工<input name="staff" placeholder="例：戴天娜（Tina）"></label>
+      <label class="full">備註<input name="note" placeholder="例：請穿着運動服飾。"></label>
     </div>
   </div>
   <footer><button type="button" class="btn btn-ghost" data-close>取消</button><button class="btn btn-ink" type="submit">儲存</button></footer>
@@ -170,6 +187,7 @@
 
 <div class="toast" id="toast" role="status"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="/static/kt-store.js"></script>
 <script src="/static/kids-data.js"></script>
 <script src="/static/admin.js"></script>

@@ -1,33 +1,20 @@
-// 示範活動資料 — 正式上線前請全部替換為中心確認之資料
+// 示範活動資料 — 正式上線前請於職員後台核實／替換為中心最新確認之資料
+// 下面 K01、K02 為透過職員後台「匯入活動資料（.docx）」功能，從中心活動資料表格（例：P.18 兒童啟發-運動篇）
+// 匯入嘅第一批真實活動內容，示範新增後嘅資料結構（雙語名稱、集散地點、內容、收費明細、負責社工、備註等）。
 // 報名／候補統一使用職員後台「點樣報名／立即報名」面板設定嘅 Microsoft Forms 連結（KTStore.getFormUrl()），不再逐個活動個別上載
 window.KIDS_ACTIVITIES = [
-  { id:'K01', title:'小小科學家：廚房實驗室', cat:'興趣班', age:'6–8 歲', ages:['p1-2'], month:'10月',
-    date:'示範：逢星期六（共4堂）', time:'10:30am–12:00nn', place:'中心活動室', fee:'會員 $80／非會員 $120', quota:12, left:5, status:'open',
-    desc:'用廚房常見材料做簡單科學實驗，透過動手觀察培養好奇心和提問能力。', who:'小一至小二學生' },
-  { id:'K02', title:'親子桌遊夜', cat:'親子活動', age:'6 歲或以上＋家長', ages:['p1-2','p3-4','p5-6','parent'], month:'10月',
-    date:'示範：星期五', time:'7:30pm–9:00pm', place:'中心大堂', fee:'每對親子 $30', quota:10, left:2, status:'few',
-    desc:'一家人一齊玩合作型桌遊，練習輪流、溝通與面對輸贏。每位小朋友須最少一位家長陪同。', who:'會員家庭（每家庭最多 3 人）' },
-  { id:'K03', title:'功課輔導小組', cat:'學習支援', age:'8–12 歲', ages:['p3-4','p5-6'], month:'10月',
-    date:'示範：逢星期二、四', time:'4:00pm–5:30pm', place:'中心溫習室', fee:'全期 $150（可申請減免）', quota:15, left:0, status:'wait',
-    desc:'由導師陪同完成功課，並練習溫習方法與時間管理。名額已滿，現接受候補登記。', who:'小三至小六學生' },
-  { id:'K04', title:'家長講座：同孩子傾好一次偈', cat:'家長講座', age:'家長', ages:['parent'], month:'11月',
-    date:'示範：星期六', time:'10:00am–11:30am', place:'中心活動室', fee:'免費', quota:30, left:18, status:'open',
-    desc:'由社工分享與孩子溝通的日常技巧：點樣聆聽、點樣回應情緒。講座期間提供兒童託管（需預先登記）。', who:'6–12 歲兒童之家長' },
-  { id:'K05', title:'創意手作：聖誕燈籠', cat:'節日活動', age:'6–12 歲', ages:['p1-2','p3-4','p5-6'], month:'12月',
-    date:'示範：星期六', time:'2:30pm–4:30pm', place:'中心活動室', fee:'會員 $40／非會員 $60', quota:20, left:0, status:'full',
-    desc:'用環保物料製作節日燈籠，完成作品可帶回家。', who:'小一至小六學生' },
-  { id:'K06', title:'小小義工隊：探訪長者', cat:'小組', age:'9–12 歲', ages:['p3-4','p5-6'], month:'11月',
-    date:'示範：共3次聚會＋1次探訪', time:'2:30pm–4:00pm', place:'中心及區內長者中心', fee:'$20', quota:12, left:7, status:'open',
-    desc:'學習與長者溝通、準備小禮物，最後一齊出發探訪，體驗關愛他人。', who:'小三至小六學生，需面見' },
-  { id:'K07', title:'親子烹飪：健康小食', cat:'親子活動', age:'6 歲或以上＋家長', ages:['p1-2','p3-4','p5-6','parent'], month:'12月',
-    date:'示範：星期六', time:'10:30am–12:30pm', place:'中心廚房', fee:'每對親子 $60', quota:8, left:3, status:'few',
-    desc:'親子合作整兩款健康小食，同時認識營養標籤。', who:'會員家庭' },
-  { id:'K08', title:'聖誕假期：一日生活營', cat:'節日活動', age:'8–12 歲', ages:['p3-4','p5-6'], month:'12月',
-    date:'示範：聖誕假期其中一日', time:'9:30am–5:00pm', place:'戶外營地（集合：中心）', fee:'會員 $180／非會員 $240', quota:25, left:25, status:'soon',
-    desc:'團隊遊戲、自然探索與營火分享。詳情及報名日期稍後於會訊公佈。', who:'小三至小六學生' },
-  { id:'K09', title:'新年揮春親子工作坊', cat:'親子活動', age:'6 歲或以上＋家長', ages:['p1-2','p3-4','p5-6','parent'], month:'1月',
-    date:'示範：星期六', time:'2:30pm–4:00pm', place:'中心活動室', fee:'每對親子 $20', quota:15, left:15, status:'soon',
-    desc:'一家人學寫揮春、講新年小故事，作品可帶回家貼。報名日期稍後公佈。', who:'會員家庭' },
+  { id:'K01', actNo:'', title:'排球魂之勇氣與汗水系列', titleEn:'Volleyball and courage', cat:'興趣班', age:'9–12 歲', ages:['p3-4','p5-6'], month:'7-8月',
+    date:'24/7-14/8/2026（逢星期五）(4節)', time:'下午2:30–下午5:30', place:'安達邨辦事處（安達邨孝達樓地下）', meetPlace:'',
+    fee:'會員 $200／非會員 $250／優惠 $160（每位計）', feeNote:'每位計', feeMember:'$200', feeNonMember:'$250', feeDiscountLabel:'優惠', feeDiscount:'$160',
+    quota:10, left:10, status:'soon', who:'9至12歲兒童', staff:'戴天娜（Tina）', note:'請穿着運動服飾。',
+    content:'透過排球練習，學習失敗與人溝通的技巧及團隊合作',
+    desc:'害怕受傷、害怕失敗，而排球場正是練習韌性的最佳場地。活動旨在透過專業的排球基礎訓練，重塑參加者對「困難」的看法以及學習不放棄，在過程展現堅毅與勤奮。' },
+  { id:'K02', actNo:'', title:'冰極花式失敗實驗室', titleEn:'Ice skating laboratory', cat:'興趣班', age:'9–12 歲', ages:['p3-4','p5-6'], month:'7-8月',
+    date:'10/7-28/8/2026（逢星期五）(8節)', time:'上午9:30–上午11:30', place:'九龍灣宏照道38號企業廣場5期 MegaBox 10樓', meetPlace:'九龍灣宏照道38號企業廣場5期 MegaBox 10樓',
+    fee:'會員 $150／非會員 $200／優惠 $120', feeNote:'', feeMember:'$150', feeNonMember:'$200', feeDiscountLabel:'優惠', feeDiscount:'$120',
+    quota:10, left:10, status:'soon', who:'9至12歲兒童', staff:'戴天娜（Tina）', note:'時段完結後可於溜冰場繼續練習，費用已包括門票費用。',
+    content:'1. 學習溜冰基本功\n2. 重新定義「失敗」，學習面對失敗的勇氣',
+    desc:'學溜冰先要學習跌倒，所以更要有「跌倒後站起來」的勇氣。溜冰，就是最好的性格鍛鍊場。透過冰上基本功訓練，一起重新定義「失敗」，失敗不是終點，而是將挫折轉化為進步的動力。' },
 ];
 
 window.KIDS_STATUS = {

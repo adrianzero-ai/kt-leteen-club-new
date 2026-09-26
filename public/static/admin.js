@@ -199,7 +199,7 @@ let editing=null, pendingPhoto;
 const F=$('actForm');
 async function openForm(i){
   const l=await loadActs();
-  const blank={id:'K'+String(l.length+1).padStart(2,'0'),title:'',cat:'興趣班',month:'10月',age:'',who:'',ages:[],date:'',time:'',place:'觀塘樂Teen會',fee:'',quota:10,left:10,status:'soon',desc:''};
+  const blank={id:'K'+String(l.length+1).padStart(2,'0'),actNo:'',title:'',titleEn:'',cat:'興趣班',month:'10月',age:'',who:'',ages:[],date:'',time:'',place:'觀塘樂Teen會',meetPlace:'',content:'',fee:'',feeMember:'',feeNonMember:'',feeDiscountLabel:'',feeDiscount:'',feeNote:'',staff:'',note:'',quota:10,left:10,status:'soon',desc:''};
   const a = i==null ? blank : l[i];
   editing=i; pendingPhoto=a.photo;
   $('mTitle').textContent = i==null?'新增活動':'編輯活動 · '+a.id;
@@ -228,12 +228,125 @@ F.addEventListener('submit',async e=>{
   a.ages=[...F.querySelectorAll('input[name=ages]:checked')].map(x=>x.value);
   if(!a.ages.length){toast('請最少選一個篩選用參加者');return;}
   if(a.left>a.quota){toast('尚餘名額不可多於總名額');return;}
+  if(!a.fee){
+    const parts=[];
+    if(a.feeMember) parts.push('會員 '+a.feeMember);
+    if(a.feeNonMember) parts.push('非會員 '+a.feeNonMember);
+    if(a.feeDiscount) parts.push((a.feeDiscountLabel||'優惠')+' '+a.feeDiscount);
+    a.fee = parts.join('／') + (a.feeNote?'（'+a.feeNote+'）':'');
+  }
   if(pendingPhoto instanceof Blob) a.photo=pendingPhoto; else delete a.photo;
   delete a.photoUrl;
   if(editing==null) l.push(a); else l[editing]=a;
   await saveActs(l); closeForm(); toast('已儲存「'+a.title+'」'); renderActs();
 });
 $('addAct').addEventListener('click',()=>openForm(null));
+
+/* ---------- 匯入活動資料（.docx） ---------- */
+// 解析 Word 表格（活動資料表），每個 <w:tbl> 視為一個活動。
+// 表格列格式：第一格為中文標籤（例：「活動名稱：」），其後合併格為內容；
+// 「Activity Name:」列取英文名稱；「收費」列較特別，可能拆成多格（會員／非會員／優惠）。
+const W_NS='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+function xmlCellText(tc){
+  // 取一個 <w:tc> 內所有 <w:t> 文字，段落之間用換行分隔
+  const paras = tc.getElementsByTagNameNS(W_NS,'p');
+  const lines=[];
+  for(const p of paras){
+    const ts = p.getElementsByTagNameNS(W_NS,'t');
+    let line=''; for(const t of ts) line+=t.textContent;
+    lines.push(line);
+  }
+  return lines.join('\n').replace(/\s+$/,'').trim();
+}
+function stripColon(s){ return (s||'').replace(/[：:]\s*$/,'').trim(); }
+function parseActTable(tbl){
+  const rows=[...tbl.getElementsByTagNameNS(W_NS,'tr')];
+  const a={id:'',actNo:'',title:'',titleEn:'',desc:'',date:'',time:'',place:'',meetPlace:'',content:'',who:'',age:'',
+    quota:10,left:10,fee:'',feeMember:'',feeNonMember:'',feeDiscountLabel:'',feeDiscount:'',feeNote:'',staff:'',note:'',
+    cat:'興趣班',month:'',status:'soon',ages:['p3-4','p5-6']};
+  let quotaFound=false;
+  for(const tr of rows){
+    const tcs=[...tr.getElementsByTagNameNS(W_NS,'tc')];
+    if(!tcs.length) continue;
+    const label = stripColon(xmlCellText(tcs[0]));
+    // 找第一個「非空且與標籤不同」的格作為值（因合併格會重複同一段落於多個 <w:tc>）
+    let value='';
+    for(let i=1;i<tcs.length;i++){ const v=xmlCellText(tcs[i]); if(v){ value=v; break; } }
+    if(!label) continue;
+    if(/^活動編號/.test(label)) a.actNo=value;
+    else if(/^Activity Name/i.test(label)) a.titleEn=value;
+    else if(/^活動名稱/.test(label)) a.title=value;
+    else if(/^活動簡介/.test(label)) a.desc=value;
+    else if(/^日期/.test(label)) a.date=value;
+    else if(/^時間/.test(label)) a.time=value;
+    else if(/^集散地點/.test(label)) a.meetPlace=value;
+    else if(/^活動地點/.test(label)) a.place=value;
+    else if(/^內容/.test(label)) a.content=value;
+    else if(/^對象/.test(label)){ a.who=value; a.age=value; }
+    else if(/^名額/.test(label)){ quotaFound=true; const n=parseInt(String(value).replace(/[^\d]/g,''),10); if(n){a.quota=n;a.left=n;} }
+    else if(/^收費/.test(label)){
+      a.feeNote = label.replace(/^收費[：:]?/,'').trim();
+      // 收費列可能全部塞在 value（單格），或拆成多個 tc：會員：/$xx/非會員：/$xx/優惠：/$xx
+      if(tcs.length>3){
+        for(let i=1;i<tcs.length-1;i+=2){
+          const k=stripColon(xmlCellText(tcs[i])), v=xmlCellText(tcs[i+1]);
+          if(!k) continue;
+          if(/會員/.test(k) && !/非會員/.test(k)) a.feeMember=v;
+          else if(/非會員/.test(k)) a.feeNonMember=v;
+          else { a.feeDiscountLabel=k; a.feeDiscount=v; }
+        }
+      } else if(value) a.fee=value;
+    }
+    else if(/^負責社工/.test(label)) a.staff=value;
+    else if(/^備註/.test(label)) a.note=value;
+  }
+  if(!a.fee){
+    const parts=[];
+    if(a.feeMember) parts.push('會員 '+a.feeMember);
+    if(a.feeNonMember) parts.push('非會員 '+a.feeNonMember);
+    if(a.feeDiscount) parts.push((a.feeDiscountLabel||'優惠')+' '+a.feeDiscount);
+    a.fee = parts.join('／') + (a.feeNote?'（'+a.feeNote+'）':'');
+  }
+  if(!quotaFound){ a.quota=10; a.left=10; }
+  if(!a.month && a.date){
+    // 日期格式例：「24/7-14/8/2026」（DD/M-DD/M/YYYY），逐個 D/M 組合抽取月份數字
+    const months=[...a.date.matchAll(/(\d{1,2})\/(\d{1,2})(?=[^\d]|$)/g)].map(m=>+m[2]);
+    if(months.length>=2 && months[0]!==months[months.length-1]) a.month=months[0]+'-'+months[months.length-1]+'月';
+    else if(months.length) a.month=months[0]+'月';
+  }
+  return a.title ? a : null;
+}
+async function parseDocxActivities(file){
+  const zip = await JSZip.loadAsync(file);
+  const entry = zip.file('word/document.xml');
+  if(!entry) throw new Error('not a docx');
+  const xmlText = await entry.async('text');
+  const doc = new DOMParser().parseFromString(xmlText,'application/xml');
+  if(doc.querySelector('parsererror')) throw new Error('xml parse error');
+  const tables = [...doc.getElementsByTagNameNS(W_NS,'tbl')];
+  const acts=[];
+  for(const tbl of tables){ const a=parseActTable(tbl); if(a) acts.push(a); }
+  return acts;
+}
+$('importActsDocx').addEventListener('change', async e=>{
+  const f=e.target.files[0]; e.target.value='';
+  if(!f) return;
+  if(!/\.docx$/i.test(f.name)){ toast('請選擇 .docx 檔'); return; }
+  try{
+    const parsed = await parseDocxActivities(f);
+    if(!parsed.length){ toast('喺檔案內搵唔到活動資料表格，請檢查格式'); return; }
+    if(!confirm(`喺檔案中搵到 ${parsed.length} 個活動，是否加入活動列表？（可匯入後再逐個檢查、編輯）`)) return;
+    const l = await loadActs();
+    let n = l.length;
+    for(const a of parsed){ n++; a.id='K'+String(n).padStart(2,'0'); l.push(a); }
+    await saveActs(l);
+    toast(`已匯入 ${parsed.length} 個活動，請檢查並補充相片／狀態`);
+    renderActs();
+  }catch(err){
+    console.error(err);
+    toast('匯入失敗，請確認檔案為 Word (.docx) 活動資料表格');
+  }
+});
 
 /* ---------- 活動回顧 ---------- */
 async function loadGallery(){ let l=await S.get('gallery'); if(!Array.isArray(l)){ l=JSON.parse(JSON.stringify(window.KIDS_GALLERY||[])); } return l; }

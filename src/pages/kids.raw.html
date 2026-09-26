@@ -55,6 +55,7 @@
 .act .bd{padding:20px 22px 22px;display:flex;flex-direction:column;gap:10px;flex:1}
 .act .top{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .act h3{font-size:20px;font-weight:800;line-height:1.35}
+.act h3 small{display:block;font-size:13px;font-weight:600;color:var(--ink-3);font-style:italic;margin-top:2px}
 .act dl{margin:0;display:grid;grid-template-columns:20px 1fr;gap:4px 8px;font-size:15px;color:var(--ink-2)}
 .act dt{color:var(--ink-3);text-align:center}
 .act dd{margin:0}
@@ -187,7 +188,13 @@
 .drawer h2{font-size:28px;font-weight:900;line-height:1.3}
 .drawer .info{background:#fff;border-radius:var(--r-md);padding:18px 20px;display:grid;grid-template-columns:auto 1fr;gap:10px 16px;font-size:16px}
 .drawer .info dt{color:var(--ink-3);font-weight:600}
-.drawer .info dd{margin:0;font-weight:500}
+.drawer .info dd{margin:0;font-weight:500;white-space:pre-line}
+.drawer .fee-table{background:#fff;border-radius:var(--r-md);padding:16px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;text-align:center}
+.drawer .fee-cell b{display:block;font-size:22px;font-family:'Baloo 2';color:var(--coral-dk)}
+.drawer .fee-cell span{font-size:13px;color:var(--ink-3)}
+.drawer .fee-note{margin:0;font-size:13px;color:var(--ink-3)}
+.drawer .staff-note{background:#fff;border-radius:var(--r-md);padding:14px 18px;font-size:14px;color:var(--ink-2);display:flex;gap:10px;align-items:flex-start}
+.drawer .staff-note i{color:var(--coral-dk);margin-top:2px}
 .meter{height:10px;background:#eee7d9;border-radius:99px;overflow:hidden}
 .meter i{display:block;height:100%;background:var(--teal);border-radius:99px}
 .drawer .cta{display:grid;gap:10px}
@@ -459,7 +466,7 @@
 
   function matches(a, kw){
     if(!kw) return true;
-    const haystack = [a.title, a.desc, a.age, a.who, a.cat, a.place].map(norm).join(' ');
+    const haystack = [a.title, a.titleEn, a.desc, a.content, a.age, a.who, a.cat, a.place, a.staff].map(norm).join(' ');
     return kw.split(/\s+/).filter(Boolean).every(w => haystack.includes(w));
   }
   function render(){
@@ -471,7 +478,7 @@
         <div class="ph ${a.photoUrl?'has-img':''}" ${a.photoUrl?`style="background-image:url('${a.photoUrl}')"`:''}>活動相片<br>${a.title}</div>
         <div class="bd">
           <div class="top"><span class="badge ${C[a.cat]||'b-gray'}">${a.cat}</span>${statusHTML(a.status)}</div>
-          <h3>${a.title}</h3>
+          <h3>${a.title}${a.titleEn?`<small>${a.titleEn}</small>`:''}</h3>
           <dl>
             <dt><i class="fa-solid fa-user"></i></dt><dd>${a.age}</dd>
             <dt><i class="fa-regular fa-calendar"></i></dt><dd>${a.date}</dd>
@@ -506,22 +513,34 @@
         : `<button class="btn btn-ghost" disabled style="opacity:.6;cursor:not-allowed"><i class="fa-solid fa-clock"></i> 候補表尚未上載</button><p class="fine">請致電 2342 6156 向職員查詢候補安排。</p>`;
     } else if(a.status==='soon') cta = `<button class="btn btn-ghost" disabled style="opacity:.6;cursor:not-allowed"><i class="fa-solid fa-clock"></i> 報名日期稍後公佈</button>`;
     else cta = `<button class="btn btn-ghost" disabled style="opacity:.6;cursor:not-allowed"><i class="fa-solid fa-ban"></i> 此活動已額滿</button><p class="fine">可留意下期《童心童玩》會訊，或<a href="#list" data-act="close">睇其他活動</a>。</p>`;
+    const hasFeeBreak = a.feeMember || a.feeNonMember || a.feeDiscount;
+    const feeBlock = hasFeeBreak ? `
+        <div class="fee-table" aria-label="收費">
+          ${a.feeMember?`<div class="fee-cell"><b>${a.feeMember}</b><span>會員</span></div>`:''}
+          ${a.feeNonMember?`<div class="fee-cell"><b>${a.feeNonMember}</b><span>非會員</span></div>`:''}
+          ${a.feeDiscount?`<div class="fee-cell"><b>${a.feeDiscount}</b><span>${a.feeDiscountLabel||'優惠'}</span></div>`:''}
+        </div>
+        ${a.feeNote?`<p class="fee-note">${a.feeNote}</p>`:''}`
+      : `<dl class="info"><dt>費用</dt><dd>${a.fee||''}</dd></dl>`;
     body.innerHTML = `
       <div class="ph ${a.photoUrl?'has-img':''}" ${a.photoUrl?`style="background-image:url('${a.photoUrl}')"`:''}>真實活動相片<br>${a.title}</div>
       <div class="in">
         <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="badge ${C[a.cat]||'b-gray'}">${a.cat}</span>${statusHTML(a.status)}</div>
-        <h2 id="d-title">${a.title}</h2>
+        <h2 id="d-title">${a.title}${a.titleEn?`<br><small style="font-size:.55em;font-weight:600;color:var(--ink-3);font-style:italic">${a.titleEn}</small>`:''}</h2>
         <p style="margin:0;color:var(--ink-2)">${a.desc}</p>
+        ${a.content?`<dl class="info"><dt>內容</dt><dd>${a.content}</dd></dl>`:''}
         <dl class="info">
-          <dt>對象</dt><dd>${a.who}</dd>
+          <dt>對象</dt><dd>${a.who||a.age}</dd>
           <dt>日期</dt><dd>${a.date}</dd>
           <dt>時間</dt><dd>${a.time}</dd>
-          <dt>地點</dt><dd>${a.place}</dd>
-          <dt>費用</dt><dd>${a.fee}</dd>
+          <dt>活動地點</dt><dd>${a.place}</dd>
+          ${a.meetPlace && a.meetPlace!==a.place?`<dt>集散地點</dt><dd>${a.meetPlace}</dd>`:''}
           <dt>名額</dt><dd>${a.quota} 人${a.status==='soon'?'':` · 尚餘 <b>${a.left}</b>`}
             ${a.status==='soon'?'':`<div class="meter" style="margin-top:8px" role="img" aria-label="已報名 ${pct}%"><i style="width:${pct}%"></i></div>`}</dd>
-          <dt>編號</dt><dd>${a.id}</dd>
+          <dt>編號</dt><dd>${a.actNo||a.id}</dd>
         </dl>
+        ${feeBlock}
+        ${a.staff||a.note?`<div class="staff-note"><i class="fa-solid fa-circle-info"></i><div>${a.staff?`負責社工：${a.staff}`:''}${a.staff&&a.note?'<br>':''}${a.note?a.note:''}</div></div>`:''}
         <div class="cta" id="cta">${cta}</div>
       </div>`;
     drawer.classList.add('on'); scrim.classList.add('on'); drawer.setAttribute('aria-hidden','false');
