@@ -32,8 +32,13 @@ function init(){
   renderImages(); renderNews(); renderActs(); renderGallery(); renderTopics(); renderKidsPeriod(); renderFormUrl(); renderHero(); renderMap();
 }
 
-function setPh(el,blob,{contain}={}){
-  if(blob instanceof Blob){ el.classList.add('has-img'); if(contain) el.classList.add('contain'); el.style.backgroundImage=`url("${URL.createObjectURL(blob)}")`; }
+// 顯示相片佔位方塊：val 可以係「本機尚未上載嘅 File／Blob」（即時預覽用）
+// 或者「已上載去 R2 嘅檔案參照物件」（{__file:true,url,...}，由 S.uploadFile() 產生）。
+function setPh(el,val,{contain}={}){
+  let src=null;
+  if(val instanceof Blob) src=URL.createObjectURL(val);
+  else if(S.isFileRef(val)) src=val.url;
+  if(src){ el.classList.add('has-img'); if(contain) el.classList.add('contain'); el.style.backgroundImage=`url("${src}")`; }
   else { el.classList.remove('has-img','contain'); el.style.backgroundImage=''; }
 }
 function okImg(f){ if(!f) return false; if(!f.type.startsWith('image/')){toast('請選擇圖片檔');return false;} if(f.size>MAX){toast('檔案超過 5MB，請先壓縮');return false;} return true; }
@@ -131,10 +136,20 @@ async function renderImages(){
       <div class="acts-row"><label class="btn btn-ghost sm"><i class="fa-solid fa-upload"></i> ${b?'更換':'上載'}圖片<input type="file" accept="image/*" hidden></label>
       ${b?'<button class="linkbtn">移除</button>':''}</div></div>`;
     const ph=el.querySelector('.ph'); setPh(ph,b);
-    const save=async f=>{ if(!okImg(f)) return; await S.set(s.k,f); toast('已更新：'+s.name); renderImages(); };
+    const save=async f=>{
+      if(!okImg(f)) return;
+      try{
+        const ref=await S.uploadFile(f); const old=await S.get(s.k);
+        await S.set(s.k,ref); if(S.isFileRef(old)) S.deleteFile(old);
+        toast('已更新：'+s.name); renderImages();
+      }catch(err){ console.error(err); toast('上載失敗，請重試'); }
+    };
     el.querySelector('input').addEventListener('change',e=>save(e.target.files[0]));
     dropzone(ph,save);
-    el.querySelector('.linkbtn')?.addEventListener('click',async()=>{await S.del(s.k);toast('已移除');renderImages();});
+    el.querySelector('.linkbtn')?.addEventListener('click',async()=>{
+      const old=await S.get(s.k); await S.del(s.k); if(S.isFileRef(old)) S.deleteFile(old);
+      toast('已移除');renderImages();
+    });
     g.appendChild(el);
   }
 }
@@ -163,11 +178,25 @@ async function renderNews(){
     const put=async patch=>{const cur=await S.get(key)||{};await S.set(key,Object.assign(cur,patch));renderNews();};
     el.querySelectorAll('input[type=file]').forEach(i=>i.addEventListener('change',async e=>{
       const f=e.target.files[0]; if(!f) return;
-      if(i.dataset.k==='cover'){ if(!okImg(f)) return; await put({cover:f}); toast('封面已更新'); }
-      else { if(f.type!=='application/pdf'){toast('請選擇 PDF 檔');return;} if(f.size>30*1024*1024){toast('PDF 超過 30MB');return;} await put({pdf:f,pdfName:f.name}); toast('會訊 PDF 已上載'); }
+      if(i.dataset.k==='cover'){
+        if(!okImg(f)) return;
+        try{ const ref=await S.uploadFile(f); await put({cover:ref}); toast('封面已更新'); }
+        catch(err){ console.error(err); toast('上載失敗，請重試'); }
+      } else {
+        if(f.type!=='application/pdf'){toast('請選擇 PDF 檔');return;} if(f.size>30*1024*1024){toast('PDF 超過 30MB');return;}
+        try{ const ref=await S.uploadFile(f); await put({pdf:ref,pdfName:f.name}); toast('會訊 PDF 已上載'); }
+        catch(err){ console.error(err); toast('上載失敗，請重試'); }
+      }
     }));
-    dropzone(el.querySelector('.pdfbox'),async f=>{ if(f.type!=='application/pdf'){toast('請選擇 PDF 檔');return;} await put({pdf:f,pdfName:f.name}); toast('會訊 PDF 已上載'); });
-    el.querySelectorAll('[data-rm]').forEach(b=>b.addEventListener('click',async()=>{const cur=await S.get(key)||{};delete cur[b.dataset.rm];if(b.dataset.rm==='pdf')delete cur.pdfName;await S.set(key,cur);toast('已移除');renderNews();}));
+    dropzone(el.querySelector('.pdfbox'),async f=>{
+      if(f.type!=='application/pdf'){toast('請選擇 PDF 檔');return;}
+      try{ const ref=await S.uploadFile(f); await put({pdf:ref,pdfName:f.name}); toast('會訊 PDF 已上載'); }
+      catch(err){ console.error(err); toast('上載失敗，請重試'); }
+    });
+    el.querySelectorAll('[data-rm]').forEach(b=>b.addEventListener('click',async()=>{
+      const cur=await S.get(key)||{}; const old=cur[b.dataset.rm]; delete cur[b.dataset.rm]; if(b.dataset.rm==='pdf')delete cur.pdfName;
+      await S.set(key,cur); if(S.isFileRef(old)) S.deleteFile(old); toast('已移除');renderNews();
+    }));
     el.querySelector('[data-save]').addEventListener('click',async()=>{
       const p={}; el.querySelectorAll('[data-f]').forEach(i=>p[i.dataset.f]=i.value.trim());
       if(p.link && !/^https?:\/\//.test(p.link)){toast('連結須以 http:// 或 https:// 開頭');return;}
@@ -227,7 +256,7 @@ async function openForm(i){
   updPhoto();
   F.hidden=false; $('mBg').hidden=false; F.elements.title.focus();
 }
-function updPhoto(){ setPh($('fPhoto'),pendingPhoto); $('fPhotoDel').hidden=!(pendingPhoto instanceof Blob); }
+function updPhoto(){ setPh($('fPhoto'),pendingPhoto); $('fPhotoDel').hidden=!(pendingPhoto instanceof Blob || S.isFileRef(pendingPhoto)); }
 $('fPhotoIn').addEventListener('change',e=>{const f=e.target.files[0]; if(okImg(f)){pendingPhoto=f;updPhoto();} e.target.value='';});
 dropzone($('fPhoto'),f=>{if(okImg(f)){pendingPhoto=f;updPhoto();}});
 $('fPhotoDel').addEventListener('click',()=>{pendingPhoto=undefined;updPhoto();});
@@ -251,7 +280,12 @@ F.addEventListener('submit',async e=>{
     if(a.feeDiscount) parts.push((a.feeDiscountLabel||'優惠')+' '+a.feeDiscount);
     a.fee = parts.join('／') + (a.feeNote?'（'+a.feeNote+'）':'');
   }
-  if(pendingPhoto instanceof Blob) a.photo=pendingPhoto; else delete a.photo;
+  if(pendingPhoto instanceof Blob){
+    try{ a.photo = await S.uploadFile(pendingPhoto); }
+    catch(err){ console.error(err); toast('相片上載失敗，請重試'); return; }
+  } else if(S.isFileRef(pendingPhoto)){
+    a.photo = pendingPhoto;
+  } else { delete a.photo; }
   delete a.photoUrl;
   if(editing==null){ l.push(a); actSel.add(a.id); } else l[editing]=a;
   await saveActs(l); closeForm(); toast('已儲存「'+a.title+'」'); renderActs();
@@ -380,10 +414,16 @@ async function renderGallery(){
     setPh(el.querySelector('.ph'),item.photo);
     el.querySelector('input[type=file]').addEventListener('change',async e=>{
       const f=e.target.files[0]; if(!okImg(f)) return;
-      const cur=await loadGallery(); cur[i].photo=f; await saveGallery(cur); toast('相片已上載'); renderGallery();
+      try{
+        const ref=await S.uploadFile(f);
+        const cur=await loadGallery(); const old=cur[i].photo; cur[i].photo=ref; await saveGallery(cur);
+        if(S.isFileRef(old)) S.deleteFile(old);
+        toast('相片已上載'); renderGallery();
+      }catch(err){ console.error(err); toast('上載失敗，請重試'); }
     });
     el.querySelector('[data-rmph]')?.addEventListener('click',async()=>{
-      const cur=await loadGallery(); delete cur[i].photo; await saveGallery(cur); toast('相片已移除'); renderGallery();
+      const cur=await loadGallery(); const old=cur[i].photo; delete cur[i].photo; await saveGallery(cur);
+      if(S.isFileRef(old)) S.deleteFile(old); toast('相片已移除'); renderGallery();
     });
     el.querySelector('[data-save]').addEventListener('click',async()=>{
       const cur=await loadGallery();
@@ -417,10 +457,16 @@ async function renderTopics(){
     setPh(el.querySelector('.ph'),item.photo);
     el.querySelector('input[type=file]').addEventListener('change',async e=>{
       const f=e.target.files[0]; if(!okImg(f)) return;
-      const cur=await loadTopics(); cur[i].photo=f; await saveTopics(cur); toast('相片已上載'); renderTopics();
+      try{
+        const ref=await S.uploadFile(f);
+        const cur=await loadTopics(); const old=cur[i].photo; cur[i].photo=ref; await saveTopics(cur);
+        if(S.isFileRef(old)) S.deleteFile(old);
+        toast('相片已上載'); renderTopics();
+      }catch(err){ console.error(err); toast('上載失敗，請重試'); }
     });
     el.querySelector('[data-rmph]')?.addEventListener('click',async()=>{
-      const cur=await loadTopics(); delete cur[i].photo; await saveTopics(cur); toast('相片已移除'); renderTopics();
+      const cur=await loadTopics(); const old=cur[i].photo; delete cur[i].photo; await saveTopics(cur);
+      if(S.isFileRef(old)) S.deleteFile(old); toast('相片已移除'); renderTopics();
     });
     el.querySelector('[data-save]').addEventListener('click',async()=>{
       const cur=await loadTopics();
@@ -480,7 +526,8 @@ async function exportActivitiesPrint(){
   if(!list.length){ toast('請先勾選最少一個活動'); return; }
   const pages=[];
   for(const a of list){
-    const photoSrc = a.photo instanceof Blob ? await b64(a.photo) : '';
+    // 相片已存於 Cloudflare R2（/api/file/...），新分頁嘅 document.write() 需要絕對網址先讀得到
+    const photoSrc = S.isFileRef(a.photo) ? (location.origin + a.photo.url) : '';
     pages.push(actPrintPage(a, photoSrc));
   }
   const html = `<!DOCTYPE html><html lang="zh-Hant-HK"><head><meta charset="UTF-8">
@@ -518,11 +565,23 @@ ${pages.join('\n')}
 }
 $('exportPrint').addEventListener('click', exportActivitiesPrint);
 
-/* ---------- 備份 ---------- */
-const b64=blob=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(blob);});
+/* ---------- 備份及還原（同時支援舊版 IndexedDB 備份「一鍵升級搬遷」） ---------- */
+// D1／R2 版：kv 內嘅值已經係 JSON-safe（相片／PDF 只帶 R2 網址字串），
+// 匯出唔再需要好似舊版咁將 Blob 轉做 base64，原樣輸出即可。
+async function pack(v){ return v; }
+// 匯入相容兩種備份格式：
+// (a) 新版備份：相片／PDF 欄位係 {__file:true,url,...} 參照物件 → 原樣寫入
+// (b) 舊版（遷移前，IndexedDB 版）備份：相片／PDF 欄位係 {__blob:"data:...;base64,…"}
+//     → 自動將 base64 轉做檔案並上載去 R2，換成新嘅 {__file,url} 參照物件，
+//       等舊版瀏覽器本機資料可以一次性搬去新嘅 D1／R2 雲端儲存
 const unb64=async s=>(await fetch(s)).blob();
-async function pack(v){ if(v instanceof Blob) return {__blob:await b64(v)}; if(Array.isArray(v)) return Promise.all(v.map(pack)); if(v&&typeof v==='object'){const o={};for(const k in v)o[k]=await pack(v[k]);return o;} return v; }
-async function unpack(v){ if(v&&v.__blob) return unb64(v.__blob); if(Array.isArray(v)) return Promise.all(v.map(unpack)); if(v&&typeof v==='object'){const o={};for(const k in v)o[k]=await unpack(v[k]);return o;} return v; }
+async function unpack(v){
+  if(v && v.__blob){ const blob=await unb64(v.__blob); return await S.uploadFile(new File([blob], v.name||'file', {type:blob.type||'application/octet-stream'})); }
+  if(v && v.__file) return v;
+  if(Array.isArray(v)) return Promise.all(v.map(unpack));
+  if(v&&typeof v==='object'){ const o={}; for(const k in v) o[k]=await unpack(v[k]); return o; }
+  return v;
+}
 $('exportBtn').addEventListener('click',async()=>{
   const out={};for(const k of await S.keys()) out[k]=await pack(await S.get(k));
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({kt:1,data:out})],{type:'application/json'}));
@@ -530,18 +589,22 @@ $('exportBtn').addEventListener('click',async()=>{
 });
 $('importFile').addEventListener('change',async e=>{
   const f=e.target.files[0]; if(!f) return;
-  try{ const j=JSON.parse(await f.text()); if(!j.kt) throw 0;
-    if(!confirm('匯入會覆蓋現有內容，確定？')) return;
+  try{
+    const j=JSON.parse(await f.text()); if(!j.kt) throw 0;
+    if(!confirm('匯入會覆蓋現有內容，確定？（如匯入舊版備份檔，入面嘅相片／PDF 會自動上載到雲端儲存，數量較多時可能需要一段時間，請耐心等候，匯入完成前請勿關閉此頁面）')) return;
+    toast('匯入中，請稍候…');
     for(const k of await S.keys()) await S.del(k);
-    for(const k in j.data) await S.set(k,await unpack(j.data[k]));
-    toast('已匯入'); renderImages(); renderNews(); renderActs();
-  }catch{ toast('檔案格式不正確'); }
+    for(const k in j.data) await S.set(k, await unpack(j.data[k]));
+    toast('已匯入');
+    renderImages(); renderNews(); renderActs(); renderGallery(); renderTopics(); renderKidsPeriod(); renderFormUrl(); renderHero(); renderMap();
+  }catch(err){ console.error(err); toast('檔案格式不正確或匯入失敗'); }
   e.target.value='';
 });
 $('resetAll').addEventListener('click',async()=>{
   if(!confirm('清除所有上載內容，回復示範資料？')) return;
   for(const k of await S.keys()) await S.del(k);
-  toast('已還原預設'); renderImages(); renderNews(); renderActs();
+  toast('已還原預設');
+  renderImages(); renderNews(); renderActs(); renderGallery(); renderTopics(); renderKidsPeriod(); renderFormUrl(); renderHero(); renderMap();
 });
 
 if(sessionStorage.getItem('kt-admin')==='1') enter();
