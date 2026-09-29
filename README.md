@@ -40,6 +40,8 @@
      - **匯出可列印通訊（2026-09-26 新增，2026-09-29 因應資料層搬遷更新相片來源）**：活動列表新增勾選欄（`#actSelAll` 全選／取消全選 + 每行 checkbox），列表上方顯示「已選 N 個活動」即時計數，並提供「匯出可列印通訊」按鈕。按下後會將已勾選嘅活動（連同已上載相片，相片現由 Cloudflare R2 讀取絕對網址帶入）產生一份專門排版嘅可列印 HTML 文件，喺新分頁開啟並自動叫出瀏覽器「列印」對話框（`window.print()`），每個活動獨立一頁（A4，`@page{size:A4;margin:14mm}` + `page-break-after:always`），版面包括相片、雙語名稱、簡介、內容重點、日期／時間／地點／集散地點、對象、名額、收費（拆分會員／非會員／優惠卡片或單行文字）、負責社工及備註，方便直接列印或用瀏覽器「儲存為 PDF」製作實體通訊。未上載相片嘅活動會顯示「未有相片」虛線佔位方格。新增活動（手動填寫或 .docx 匯入）會自動加入已選清單；首次進入分頁預設全選現有活動，之後使用者自行勾選狀態會保留，不會因列表重新整理而被覆蓋。**已知限制**：本功能純瀏覽器端運作，並非產生 PDF 檔案，而係借助瀏覽器原生列印功能（需允許彈出視窗；部分瀏覽器對 `document.write()` 後嘅 `onload` 事件支援不一，已加 400ms 備用計時器叫出列印）。
 
 ## URL / 路由
+**正式網址（2026-09-29 起）**：https://421ce8a2-d875-4658-a74e-a903f30d1df4.vip.gensparksite.com
+
 | 路徑 | 說明 |
 |---|---|
 | `/` | 會員分流入口頁 |
@@ -130,7 +132,7 @@
 - [x] ~~會訊 PDF 及圖片改用伺服器／雲端物件儲存（例如 Cloudflare R2）~~ → **2026-09-29 已完成**：全部後台上載的圖片／PDF（活動相片、會訊封面／PDF、回顧相片、主題內容相片）已改由 Cloudflare R2 儲存
 - [x] ~~建議 API：GET/PUT /api/content/:key 等~~ → **2026-09-29 已完成**：見上方「後端 API」節（`/api/kv/:key`、`/api/upload`、`/api/file/*` 等），取代舊版純瀏覽器 IndexedDB
 - [ ] 「匯入活動資料（.docx）」目前只能辨識與示範文件（《兒童啟發》系列 P.18 格式）相同嘅標籤字眼（如「活動編號：」「活動地點：」等），如中心日後改用唔同措辭或欄位順序嘅範本，需要更新 `admin.js` 內 `parseActTable()` 嘅標籤比對規則（正式上線建議改為伺服器端解析並提供範本下載，減少瀏覽器端解析誤差）
-- [ ] **（2026-09-29 新增）**D1 只有本地 `--local` 開發環境確認跑過，真實雲端 `D1`／`R2` 需要執行部署才會建立（見下方「部署」章），部署後需執行 `wrangler d1 migrations apply webapp-production`（不加 `--local`）建立正式表結構
+- [x] ~~D1 只有本地 `--local` 開發環境確認跑過，真實雲端 D1／R2 需要執行部署才會建立~~ → **2026-09-29 已完成**：已透過 `gsk hosted deploy`（Genspark 代管 Cloudflare 帳戶）部署，真實雲端 D1（`421ce8a2-d875-4658-a74e-a903f30d1df4-db`）及 R2（`421ce8a2-d875-4658-a74e-a903f30d1df4-r2`）已建立，`0001_create_kv.sql` migration 已套用，`wrangler.jsonc` 內已更新為真實 `database_id`
 - [ ] **（2026-09-29 新增）**`/api/upload` 目前未做任何權限驗證，僅依賴 `/admin` 前端密碼項作第一層防線，上線前建議改為伺服器端驗證後才允許上傳（同上方「後台登入」項需求）
 
 ## 建議後續開發步驟
@@ -138,8 +140,8 @@
 2. 職員後台登入改為伺服器端 session／JWT 驗證，密碼或帳號存於 Cloudflare 環境變數／KV，不再寫死於前端。（仍待處理，現時 `/api/upload`、`/api/kv/*` 等 API 亦未做登入驗證，任何人知道網址都可以直接呼叫，正式上線前應與呢項一併處理）
 3. ~~圖片與 PDF 上傳改接 Cloudflare R2…~~ → **2026-09-29 已完成**：`POST /api/upload` 已接 R2，活動／會訊資料存 R2 物件網址。
 4. 定期檢查 Microsoft Forms 的回應，或視需要改用 Power Automate／Webhook 將表單回應同步到中心內部系統或通知職員。
-5. **（2026-09-29 新增）**執行實際 Cloudflare 部署，建立正式雲端 D1／R2 資源（現時 wrangler.jsonc 內 `database_id` 為本地開發佔位值，須於部署時换成真實 ID）；部署後記得對正式資料庫執行 `wrangler d1 migrations apply webapp-production`（不加 `--local`）。
-6. **（2026-09-29 新增）**如中心已喺舊版（IndexedDB）`/admin` 上載過相片／活動等資料，部署完成後請用「備份及還原」→「匯出 .json」（舊版程式碼）匯出，再用新版「匯入備份檔」一次性自動搬遷去 D1／R2（詳見上方「資料層架構」→「由舊版 IndexedDB 升級搬遷現有資料」）。
+5. ~~執行實際 Cloudflare 部署，建立正式雲端 D1／R2 資源~~ → **2026-09-29 已完成**：已透過 Genspark 代管 Cloudflare 帳戶（`gsk hosted deploy`）部署，真實 D1／R2 已建立並套用 migration，`wrangler.jsonc` 已更新為真實 `database_id`。
+6. **（2026-09-29 新增）**如中心已喺舊版（IndexedDB）`/admin` 上載過相片／活動等資料，現時部署已完成，請用「備份及還原」→「匯出 .json」（舊版程式碼）匯出，再用新版「匯入備份檔」一次性自動搬遷去 D1／R2（詳見上方「資料層架構」→「由舊版 IndexedDB 升級搬遷現有資料」）。
 
 ## 使用者導覽（原型示範）
 1. 開啟首頁 `/`，選擇「童心童玩」（兒童及家庭）或「青嵐紙 YouTHINK」（青年，外部連結）。
@@ -147,10 +149,11 @@
 3. 職員可到 `/admin`（密碼請向專案負責人查詢，僅原型示範）上載分流卡插畫、主視覺相片、會訊封面／PDF，管理童心童玩活動列表（新增／編輯／刪除／改狀態；可手動填寫完整活動資料，或按「匯入活動資料（.docx）」直接上載中心慣用嘅活動資料 Word 文件一次過匯入多個活動），並於「圖片及插畫」分頁的「點樣報名／立即報名 · Microsoft Forms 連結」面板填入全部活動共用的 **Microsoft Forms 報名表連結**；亦可在「活動回顧」分頁上載相片及說明、在「主題內容」分頁新增／編輯多個主題文章（標題＋文字＋相片）、在「圖片及插畫」分頁的「中心位置地圖」面板設定地址或 Google Maps 嵌入網址，所有變更即時反映在前台頁面（僅限同一瀏覽器）。
 
 ## Deployment
-- **平台**：Cloudflare Pages（Hono + Vite）+ **Cloudflare D1**（結構化資料）+ **Cloudflare R2**（圖片／PDF）
-- **狀態**：✅ 沙盒內以 PM2 + wrangler pages dev 運行於 port 3000（本地開發預覽，使用本地 D1／R2 模擬）；⚠️ **真實雲端 D1／R2 尚未建立**，正式部署需依 Cloudflare 專案設定執行部署流程，並將 `wrangler.jsonc` 內 `database_id` 換成部署後取得嘅真實 ID，再對正式資料庫執行一次 `wrangler d1 migrations apply webapp-production`（不加 `--local`）
+- **平台**：Cloudflare Pages（Hono + Vite）+ **Cloudflare D1**（結構化資料）+ **Cloudflare R2**（圖片／PDF），透過 **Genspark 代管 Cloudflare 帳戶**（`gsk hosted deploy`）部署
+- **正式網址**：https://421ce8a2-d875-4658-a74e-a903f30d1df4.vip.gensparksite.com
+- **狀態**：✅ **已正式部署**（2026-09-29）。真實雲端 D1（`421ce8a2-d875-4658-a74e-a903f30d1df4-db`，database_id `303eee69-50f3-401e-ba78-b74c18a0c6cb`）及 R2（`421ce8a2-d875-4658-a74e-a903f30d1df4-r2`）已建立，`0001_create_kv.sql` migration 已套用，`wrangler.jsonc` 已更新為真實 `database_id`／`bucket_name`；沙盒內仍以 PM2 + wrangler pages dev（`--local`）運行於 port 3000 作本地開發預覽，與正式雲端資料完全分離
 - **技術棧**：Hono + TypeScript + Vite + Cloudflare Workers（Pages）+ D1 + R2
-- **最後更新**：2026-09-29（**資料層由瀏覽器 IndexedDB 遷移至 Cloudflare D1 + R2**：新增 `migrations/0001_create_kv.sql`（單一 `kv` 鍵值表）、`wrangler.jsonc` 加入 `d1_databases`／`r2_buckets` binding；`src/index.tsx` 新增後端 API（`/api/kv/:key`、`/api/kv-keys`、`/api/kv-all`、`/api/upload`、`/api/file/*`）；`kt-store.js` 由直接操作 IndexedDB 改為呼叫上述 API（對外介面不變，前台 `entry`／`kids` 頁面零改動）；`admin.js` 全部相片／PDF 上載邏輯改為送去 `/api/upload`（存 R2），並新增舊版 IndexedDB 備份（base64 相片）匯入時自動搬遷去 R2 嘅相容邏輯。解決咗「職員喺自己電腦上載嘅相片／資料，傳連結俾其他人開會消失」嘅問題——而家所有人、任何裝置打開網站都會讀到同一份 D1／R2 資料。已用 Playwright 端對端測試驗證：後台上載相片→存入 R2→另一個全新瀏覽器 context 讀取成功；匯出可列印通訊、備份匯出／匯入、舊版備份自動升級搬遷全部功能正常，零錯誤。)
+- **最後更新**：2026-09-29（**資料層由瀏覽器 IndexedDB 遷移至 Cloudflare D1 + R2，並完成正式雲端部署**：新增 `migrations/0001_create_kv.sql`（單一 `kv` 鍵值表）、`wrangler.jsonc` 加入 `d1_databases`／`r2_buckets` binding；`src/index.tsx` 新增後端 API（`/api/kv/:key`、`/api/kv-keys`、`/api/kv-all`、`/api/upload`、`/api/file/*`）；`kt-store.js` 由直接操作 IndexedDB 改為呼叫上述 API（對外介面不變，前台 `entry`／`kids` 頁面零改動）；`admin.js` 全部相片／PDF 上載邏輯改為送去 `/api/upload`（存 R2），並新增舊版 IndexedDB 備份（base64 相片）匯入時自動搬遷去 R2 嘅相容邏輯。解決咗「職員喺自己電腦上載嘅相片／資料，傳連結俾其他人開會消失」嘅問題——而家所有人、任何裝置打開網站都會讀到同一份 D1／R2 資料。已用 Playwright 端對端測試驗證（本地 `--local` 環境）：後台上載相片→存入 R2→另一個全新瀏覽器 context 讀取成功；匯出可列印通訊、備份匯出／匯入、舊版備份自動升級搬遷全部功能正常，零錯誤。**隨後透過 `gsk hosted deploy`（Genspark 代管 Cloudflare 帳戶）完成正式雲端部署**：D1 migration 已於遠端資料庫套用、R2 bucket 已建立，並以 curl 直接對正式網址測試 `/api/kv/*`（PUT／GET／DELETE）及 `/api/upload`＋`/api/file/*`（上載、讀回、刪除）全部通過，確認真實雲端環境運作正常。)
 
 ### 舊版更新記錄
 - 2026-09-26：職員後台童心童玩活動分頁新增「匯出可列印通訊」功能：活動列表新增勾選欄＋全選／取消全選＋已選數量計數，按「匯出可列印通訊」會將已勾選活動連同已上載相片產生一份 A4 分頁嘅可列印 HTML 文件，喺新分頁自動叫出瀏覽器列印，方便直接列印或儲存為 PDF 製作實體通訊；新增／匯入嘅活動會自動加入已選清單

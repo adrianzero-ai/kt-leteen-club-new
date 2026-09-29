@@ -8,10 +8,10 @@
     "preview": "wrangler pages dev",
     "deploy": "npm run build && wrangler pages deploy",
     "cf-typegen": "wrangler types --env-interface CloudflareBindings",
-    "db:migrate:local": "wrangler d1 migrations apply webapp-production --local",
-    "db:migrate:prod": "wrangler d1 migrations apply webapp-production",
-    "db:console:local": "wrangler d1 execute webapp-production --local",
-    "db:console:prod": "wrangler d1 execute webapp-production"
+    "db:migrate:local": "wrangler d1 migrations apply 421ce8a2-d875-4658-a74e-a903f30d1df4-db --local",
+    "db:migrate:prod": "wrangler d1 migrations apply 421ce8a2-d875-4658-a74e-a903f30d1df4-db --remote",
+    "db:console:local": "wrangler d1 execute 421ce8a2-d875-4658-a74e-a903f30d1df4-db --local",
+    "db:console:prod": "wrangler d1 execute 421ce8a2-d875-4658-a74e-a903f30d1df4-db --remote"
   },
   "dependencies": {
     "hono": "^4.13.8"

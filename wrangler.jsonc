@@ -9,14 +9,14 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "webapp-production",
-      "database_id": "local-placeholder-will-be-replaced-on-deploy"
+      "database_name": "421ce8a2-d875-4658-a74e-a903f30d1df4-db",
+      "database_id": "303eee69-50f3-401e-ba78-b74c18a0c6cb"
     }
   ],
   "r2_buckets": [
     {
       "binding": "R2",
-      "bucket_name": "webapp-bucket"
+      "bucket_name": "421ce8a2-d875-4658-a74e-a903f30d1df4-r2"
     }
   ]
   // "vars": {
